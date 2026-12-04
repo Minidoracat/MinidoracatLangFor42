@@ -4,6 +4,13 @@
 
 格式基於 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號遵循 `{PZ版本}-{Mod主版本}.{次版本}.{修訂}` 格式。
 
+## [Unreleased]
+
+### Changed
+
+- **教學入口改寫，先為遊戲 42.23 做準備**：遊戲 42.23（目前還是測試版）起，MOD 不能自己建立教學存檔，本包舊的寫法在 42.23 預期會進不了教學。現在改成由遊戲自己開教學，本包只讓教學沿用你已啟用的 MOD；42.21、42.22 玩起來和以前一樣。
+  > 技術要點：`client/OptionScreens/MainScreen_Flx.lua` 不再整份複製原版 `MainScreen.startTutorial`，改成包原版：一次性換掉 `ActiveMods.requiresResetLua`，原版清空 `currentGame` 後填回 default 清單，要不要 `ResetLua` 照舊由原版決定。42.23 的 `LuaManager.disallowModCallers` 擋 MOD 直接呼叫 `deleteAllGameModeSaves`／`createWorld`。離線回歸 `scripts/test_main_screen_tutorial.lua`；42.22.2 實機 E2E `tutorial-sp` 一般與 ResetLua 重入兩輪通過；42.23 客戶端還沒測，42.21 只讀碼。
+
 ## [42.22.2-1.35.2] - 2026-11-27
 
 ### Fixed

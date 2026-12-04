@@ -60,6 +60,8 @@ uv run scripts/decompile.py verify {新版本}
 
 **2026-11-11 最低遊戲版本降回 42.21.0（`42.22.2-1.35.1`）**：留在 42.21 的玩家啟用不了 1.34.0 以後的版本，使用者要求降回。`MainScreen_Flx.lua` 改成有 `GameMode.TUTORIAL` 就傳物件、沒有就傳 `"Tutorial"`（42.21.0 `LuaManager.java:4919`、`IsoWorld.java:534` 收字串；42.21 的 `GameMode` 已曝露但只有 6 個遊戲模式常數）；1.34.0 當死鍵刪掉的 10 個鍵加回（42.21 還在用，42.22 不查）。D6 在 42.21 上仍是原 A23 的症狀（技能說明顯示裸鍵）：使用者裁定不為 42.21 加回修補。42.21 那條路只讀碼、沒實測；之後照舊只對最新穩定版對版，只在 42.21 出現的問題不處理。
 
+**2026-12-05 42.23 預備（42.23 RC2，尚未成為穩定版）**：42.23 起 MOD 檔的 Lua 不能直接呼叫 `deleteAllGameModeSaves`、`createWorld`（`LuaManager.disallowModCallers`，只看最近一層 Lua frame）。`MainScreen_Flx.lua` 改成包原版 `startTutorial`、不再整份複製，只把原版清空的 `currentGame` 填回 default 清單；被擋的函式與各版 GameMode 參數都由原版處理。非硬編碼英文，A／C 表不受影響。
+
 
 ---
 
@@ -126,7 +128,7 @@ uv run scripts/decompile.py verify {新版本}
 
 > ~~**待另案處理（非硬編碼）**：vanilla `CH/Recorded_Media.json` 在 42.20 被官方更新，我方 CH/CN 覆寫值應另做一次差異比對。~~ **2026-09-28 結案**：A7／A17 反查表以 EN 為鍵、中文取自合併後翻譯（我方檔案優先），RD_／RM_ 我方 100% 覆寫，官方 CH 改動不會漏出；差異幾乎都是風格（官方「影集錄影帶:」前綴與 `S5.01` 集數 vs 我方「VHS:」與 `S5-01`），不整批同步，真錯誤已逐筆修（千分位、口徑、年份遺漏等）。
 
-> 其餘 `_Flx` 檔（MapStreets、MapLabel、ISRichTextPanel、ISExtendedPlacementUI、MainScreen、MapSpawnSelect、CreditsScreen、CatLang*）屬 UI 行為/顯示修補，非硬編碼英文殘留，見 `.claude/skills/lang-dev/references/lua-patches.md`。42.22.2：`MainScreen_Flx` 依 `deleteAllGameModeSaves(GameMode)` 重抄；`ISRichTextPanel_Flx` 移植原版 `paginate` 的「`<` 前缺空白」分支（ISRichTextPanel.lua:462-469）；`ISExtendedPlacementUI` 的筆誤 `self.labelaxisz`（:301）仍在，修補保留。
+> 其餘 `_Flx` 檔（MapStreets、MapLabel、ISRichTextPanel、ISExtendedPlacementUI、MainScreen、MapSpawnSelect、CreditsScreen、CatLang*）屬 UI 行為/顯示修補，非硬編碼英文殘留，見 `.claude/skills/lang-dev/references/lua-patches.md`。42.22.2：`MainScreen_Flx` 依 `deleteAllGameModeSaves(GameMode)` 重抄（2026-12-05 起改包原版，不再重抄）；`ISRichTextPanel_Flx` 移植原版 `paginate` 的「`<` 前缺空白」分支（ISRichTextPanel.lua:462-469）；`ISExtendedPlacementUI` 的筆誤 `self.labelaxisz`（:301）仍在，修補保留。
 
 ---
 
