@@ -11,6 +11,11 @@
 - **教學入口改寫，先為遊戲 42.23 做準備**：遊戲 42.23（目前還是測試版）起，MOD 不能自己建立教學存檔，本包舊的寫法在 42.23 預期會進不了教學。現在改成由遊戲自己開教學，本包只讓教學沿用你已啟用的 MOD；42.21、42.22 玩起來和以前一樣。
   > 技術要點：`client/OptionScreens/MainScreen_Flx.lua` 不再整份複製原版 `MainScreen.startTutorial`，改成包原版：一次性換掉 `ActiveMods.requiresResetLua`，原版清空 `currentGame` 後填回 default 清單，要不要 `ResetLua` 照舊由原版決定。42.23 的 `LuaManager.disallowModCallers` 擋 MOD 直接呼叫 `deleteAllGameModeSaves`／`createWorld`。離線回歸 `scripts/test_main_screen_tutorial.lua`；42.22.2 實機 E2E `tutorial-sp` 一般與 ResetLua 重入兩輪通過；42.23 客戶端還沒測，42.21 只讀碼。
 
+### Fixed
+
+- **「燒瓶」改叫「酒壺」**：這個物品其實是裝威士忌、伏特加這類烈酒的隨身酒壺，不是實驗室用的燒瓶；之前物品叫「燒瓶」，裝了酒以後容器又叫「酒壺」，前後對不上。現在統一叫「酒壺」（簡中「酒壶」）。
+  > 技術要點：CH／CN `ItemName.json` 的 `Base.Flask`「燒瓶／烧瓶」→「酒壺／酒壶」，和同一個容器的 `Fluid_Container_Flask` 一致；原版 `item Flask` 是 `DisplayCategory = Memento`、`EatType = Bourbon`，0.5 容量隨機裝 Gin／Rum／Scotch／Vodka／Whiskey（`media/scripts/generated/items/normal.txt`）。官方 CH／CN 與 As1 參考也是「燒瓶」，是沿用下來的誤譯。其他「燒瓶」都是燃燒瓶（Molotov），不動。存檔裡已有的酒壺：`InventoryItem.save` 只在名字和建立時的 `originalName` 不同時才寫進存檔（42.22.2 `InventoryItem.java:1715`），沒改過名的載入後照新譯名顯示（讀碼，沒實測）。
+
 ## [42.22.2-1.35.2] - 2026-11-27
 
 ### Fixed
