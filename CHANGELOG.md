@@ -4,7 +4,7 @@
 
 格式基於 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號遵循 `{PZ版本}-{Mod主版本}.{次版本}.{修訂}` 格式。
 
-## [Unreleased]
+## [42.22.2-1.35.3] - 2026-12-06
 
 ### Changed
 
@@ -13,7 +13,7 @@
 
 ### Fixed
 
-- **「燒瓶」改叫「酒壺」**：這個物品其實是裝威士忌、伏特加這類烈酒的隨身酒壺，不是實驗室用的燒瓶；之前物品叫「燒瓶」，裝了酒以後容器又叫「酒壺」，前後對不上。現在統一叫「酒壺」（簡中「酒壶」）。
+- **「燒瓶」改叫「酒壺」**：物品「燒瓶」現在叫「酒壺」（簡中「酒壶」），和裝酒時顯示的容器名一致。它其實是裝烈酒的隨身酒壺，不是實驗室用的燒瓶。
   > 技術要點：CH／CN `ItemName.json` 的 `Base.Flask`「燒瓶／烧瓶」→「酒壺／酒壶」，和同一個容器的 `Fluid_Container_Flask` 一致；原版 `item Flask` 是 `DisplayCategory = Memento`、`EatType = Bourbon`，0.5 容量隨機裝 Gin／Rum／Scotch／Vodka／Whiskey（`media/scripts/generated/items/normal.txt`）。官方 CH／CN 與 As1 參考也是「燒瓶」，是沿用下來的誤譯。其他「燒瓶」都是燃燒瓶（Molotov），不動。存檔裡已有的酒壺：`InventoryItem.save` 只在名字和建立時的 `originalName` 不同時才寫進存檔（42.22.2 `InventoryItem.java:1715`），沒改過名的載入後照新譯名顯示（讀碼，沒實測）。
 
 ## [42.22.2-1.35.2] - 2026-11-27
