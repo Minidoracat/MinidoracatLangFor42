@@ -4,6 +4,13 @@
 
 格式基於 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號遵循 `{PZ版本}-{Mod主版本}.{次版本}.{修訂}` 格式。
 
+## [Unreleased]
+
+### Fixed
+
+- **刀具完全鈍掉和只是變鈍分得出來了**：刀、斧這類有鋒利度的工具，名稱後面括號裡的狀態以前不管是完全鈍掉還是只是變鈍，都寫「鈍」。現在鋒利度歸零時寫「全鈍」，還有一點鋒利、但鋒利度已經低於三分之一時照舊寫「鈍」（簡中「全钝／钝」）。
+  > 技術要點：CH／CN `Tooltip.json` 的 `Tooltip_blunt`「鈍／钝」→「全鈍／全钝」，`Tooltip_dull` 不變。兩鍵只由 `InventoryItem.getName(IsoPlayer)` 用（42.22.2 `InventoryItem.java:2474-2480`）：沒壞、鋒利度 `<= 0` 加 `Tooltip_blunt`、`< 1/3` 加 `Tooltip_dull`，經 `IGUI_ClothingNaming`「%2 (%1)」拼進名稱；原版 Lua 不用這兩鍵。官方 CH 譯「鈍器／鈍化」（「鈍器」會被讀成武器類別）、官方 CN 兩鍵同字。GitHub issue #6。
+
 ## [42.22.2-1.35.3] - 2026-12-06
 
 ### Changed
