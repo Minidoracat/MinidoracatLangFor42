@@ -3,7 +3,7 @@
 -- 驗：每幀只修清單可見列（範圍與原版 renderdetails 的可見判斷一致）、每列只看第一件、改了才標 drawDirty；
 --     拖曳中的選取列不管原位置都修；重新分組前修容器每一件、原函式只跑一次；
 --     串起來（lang7j-cui3）：捲出畫面那列被改回全名，renderdetails 因 dirty 重新分組後畫出來的仍是本機名；
---     包裝只在 MP 客戶端裝一次，且先修再交給原函式畫；提示框畫之前修指著的那件。
+--     包裝只在 MP 客戶端裝一次，且先修再交給原函式畫；提示框畫之前修指著的那件（流體／能源提示框不是物品，不修）。
 
 local passed, failed = 0, 0
 local function check(cond, label)
@@ -30,6 +30,8 @@ local function item(i, code, t)
     STUB[it] = true
     return it
 end
+-- 原版 instanceof 對 nil 回 false；這裡只有 item() 做出來的才是 InventoryItem
+function instanceof(o, cls) return cls == "InventoryItem" and o ~= nil and STUB[o] == true end
 local function javaList(arr)
     return { size = function() return #arr end, get = function(_, i) return arr[i + 1] end }
 end
@@ -229,6 +231,11 @@ ISToolTipInv.render({ item = tipItem })
 check(tipLog[1].code == false, "tooltip item fixed before the original renders")
 ISToolTipInv.render({})
 check(#tipLog == 2, "tooltip without item still renders")
+-- 流體條／能源條的提示框：item 是 FluidContainer／Resource（沒有 getFullType），不修、照樣畫
+fixedCalls = {}
+local fluid = { DoTooltip = function() end }
+ISToolTipInv.render({ item = fluid })
+check(#fixedCalls == 0 and #tipLog == 3, "non-item tooltip (fluid/energy) skips the fix and still renders")
 
 print(string.format("passed=%d failed=%d", passed, failed))
 os.exit(failed == 0 and 0 or 1)

@@ -99,9 +99,10 @@ local function install()
     Fix.wrapPane()
     Events.OnTick.Add(Fix.wrapPane)
 
+    -- ISToolTipInv 也拿 FluidContainer、ResourceFluid／ResourceEnergy 畫（Fluids/ISFluidBar.lua、ISEnergyBar.lua），它們沒有 getFullType
     local origTooltipRender = ISToolTipInv.render
     function ISToolTipInv:render()
-        if self.item then ItemNameFixFlx.fixFullTypeName(self.item) end
+        if instanceof(self.item, "InventoryItem") then ItemNameFixFlx.fixFullTypeName(self.item) end
         return origTooltipRender(self)
     end
 end
