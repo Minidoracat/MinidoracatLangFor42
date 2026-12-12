@@ -219,6 +219,25 @@ check("fullType 形＋getScriptItem() 回 nil → 安全穿透",
     { fullType = "VFX.Ghost", name = "VFX.Ghost", display = "幽靈", noScript = true },
     "VFX.Ghost")
 
+-- 顯示當下的 A32（ItemNameDisplay_Flx 每幀呼叫）：只修全名、回傳有沒有改
+local fixFullTypeName = ItemNameFixFlx.fixFullTypeName
+for _, c in ipairs({
+    { "全名 → 本機譯名，回 true", { fullType = "VFX.StuffedSeitanRoast", name = "VFX.StuffedSeitanRoast", display = "填餡烤麵筋" }, "填餡烤麵筋", true },
+    { "已是本機名 → 不動，回 false", { fullType = "VFX.StuffedSeitanRoast", name = "填餡烤麵筋", display = "填餡烤麵筋" }, "填餡烤麵筋", false },
+    { "英文原名（A20 的事）→ 不碰", { fullType = "Base.Bacon", name = "Bacon", display = "培根" }, "Bacon", false },
+    { "全名＋玩家自訂名 → 不動", { fullType = "VFX.StuffedSeitanRoast", name = "VFX.StuffedSeitanRoast", display = "填餡烤麵筋", custom = true }, "VFX.StuffedSeitanRoast", false },
+    { "未收錄譯文 → 不寫，回 false", { fullType = "SomeMod.Widget", name = "SomeMod.Widget", display = "SomeMod.Widget" }, "SomeMod.Widget", false },
+}) do
+    local label, def, expected, ret = c[1], c[2], c[3], c[4]
+    local got = fixFullTypeName(makeItem(def))
+    if def.name == expected and got == ret then
+        passed = passed + 1
+    else
+        failed = failed + 1
+        print(string.format("FAIL fixFullTypeName %s\n  expected: %s %s\n  got:      %s %s", label, expected, tostring(ret), def.name, tostring(got)))
+    end
+end
+
 -- ============ A33：屠宰品質後綴 ============
 -- 官方 ButcheringUtil.lua:394-395 setName + setCustomName(true)；vanilla 7 種肉同樣中招。
 

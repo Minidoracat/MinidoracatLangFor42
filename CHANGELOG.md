@@ -4,6 +4,13 @@
 
 格式基於 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號遵循 `{PZ版本}-{Mod主版本}.{次版本}.{修訂}` 格式。
 
+## [Unreleased]
+
+### Fixed
+
+- **多人伺服器上烹飪中的 MOD 食物不再顯示成物品代碼**：在伺服器上用烤箱、爐子煮 MOD 食物（例如 Vanilla Foods Expanded 的料理）時，物品欄和物品提示框的名稱會一直變回「VFX.StuffedSeitanRoast」這類代碼，現在照樣顯示翻譯後的名稱。單機本來就沒有這個問題。
+  > 技術要點：伺服器對沒寫 DisplayName 的 MOD 物品只知道全名（HARDCODE_REGISTRY A32），食物加熱時每遊戲分鐘送 ItemStats、客戶端照收 `setName`（42.22.2 `ItemStatsPacket.java:611-612`、`Food.java:386-388`），原本每遊戲分鐘一次的遷移層追不上。新增 `client/ISUI/ItemNameDisplay_Flx.lua`：MP 客戶端在 `ISInventoryPane:renderdetails` 畫之前修可見列、`ISToolTipInv:render` 畫之前修那一件（`ItemNameFixFlx.fixFullTypeName`），OnGameStart 才包，相容 CleanUI。伺服器上的名稱不動。GitHub issue #7。
+
 ## [42.22.2-1.35.4] - 2026-12-11
 
 ### Fixed

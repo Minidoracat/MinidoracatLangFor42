@@ -5133,6 +5133,18 @@ if type(KEYRING_SUFFIX_EN) ~= "string" or KEYRING_SUFFIX_EN == "" then
     KEYRING_SUFFIX_EN = nil
 end
 
+-- A32：名稱是物品全名時換回 script item 的本機譯名；未收錄譯文時 localName 也等於 fullType，自動 no-op。
+-- 回傳 true＝真的改了。
+local function restoreFullTypeName(item, fullType)
+    local scriptItem = item:getScriptItem()
+    local localName = scriptItem and scriptItem:getDisplayName()
+    if localName and localName ~= fullType then
+        item:setName(localName)
+        return true
+    end
+    return false
+end
+
 --- 單一物品的名稱遷移：只碰「精確等於英文建構形」的名稱。
 --- @param item InventoryItem
 local function fixItemName(item)
@@ -5235,14 +5247,10 @@ local function fixItemName(item)
     -- vanilla 自己也只有 5158 對 350），於是 Item.java:494 回 getFullName() ＝ fullType，
     -- 並被 Translator.java:614 快取回 map；server 建立/替換/同步的 mod 物品便帶著
     -- 「Module.Item」字面名送到 client（上游作者證言：只在多人發生）。
-    -- 判定自我一致——等號兩邊都取自同一個 item，不需任何 mod 清單或反查表；
-    -- 未收錄譯文時 localName 亦等於 fullType，自動 no-op。
+    -- 判定自我一致——等號兩邊都取自同一個 item，不需任何 mod 清單或反查表。
+    -- MP 的 ItemStats 會把食物名一再蓋回全名，顯示當下另由 fixFullTypeName 補修（client/ISUI/ItemNameDisplay_Flx.lua）。
     if rawName == fullType then
-        local modScriptItem = item:getScriptItem()
-        local modLocalName = modScriptItem and modScriptItem:getDisplayName()
-        if modLocalName and modLocalName ~= fullType then
-            item:setName(modLocalName)
-        end
+        restoreFullTypeName(item, fullType)
         return
     end
 
@@ -5309,6 +5317,15 @@ end
 
 -- 匯出給 ItemNameApi_Flx.lua（CatLangFor42.fixItemNames）逐件呼叫；離線測試也用（同 DynamicItemName_Flx.lua:1956 慣例）。
 ItemNameFixFlx.fixItemName = fixItemName
+
+--- 顯示當下只做 A32（client/ISUI/ItemNameDisplay_Flx.lua 每幀對看得到的物品呼叫）：
+--- 名稱不是物品全名時只花兩次呼叫就回。回傳 true＝真的改了。
+--- @param item InventoryItem
+function ItemNameFixFlx.fixFullTypeName(item)
+    local fullType = item:getFullType()
+    if item:getDisplayName() ~= fullType or item:isCustomName() then return false end
+    return restoreFullTypeName(item, fullType)
+end
 
 --- 掃描容器（含子容器）內所有物品並修復。
 --- @param container ItemContainer
