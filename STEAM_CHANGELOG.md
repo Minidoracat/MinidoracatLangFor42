@@ -1,12 +1,12 @@
-[h1][B42]Chinese translation For 42 by Minidoracat 如一漢化組 42.22.2-1.35.4[/h1]
-[i]2026-12-11[/i]
+[h1][B42]Chinese translation For 42 by Minidoracat 如一漢化組 42.22.2-1.35.5[/h1]
+[i]2026-12-13[/i]
 
 [b]English summary[/b]
 [list]
-[*] Sharp tools such as knives and axes now show different Chinese labels in their names when sharpness reaches zero and when it only drops below one third; both used to say the same word.
+[*] On multiplayer servers, modded food cooking in an oven or on a stove now keeps its translated name in the inventory list and the item tooltip instead of turning into an item code such as VFX.StuffedSeitanRoast.
 [/list]
 
 [h3]🔧 Fixed[/h3]
 [list]
-[*] [b]刀具完全鈍掉和只是變鈍分得出來了[/b]：刀、斧這類有鋒利度的工具，名稱後面括號裡的狀態以前不管是完全鈍掉還是只是變鈍，都寫「鈍」。現在鋒利度歸零時寫「全鈍」，還有一點鋒利、但鋒利度已經低於三分之一時照舊寫「鈍」（簡中「全钝／钝」）。
+[*] [b]多人伺服器上烹飪中的 MOD 食物不再顯示成物品代碼[/b]：在伺服器上用烤箱、爐子煮 MOD 食物（例如 Vanilla Foods Expanded 的料理）時，物品欄和物品提示框的名稱會一直變回「VFX.StuffedSeitanRoast」這類代碼，現在照樣顯示翻譯後的名稱。單機本來就沒有這個問題。
 [/list]
