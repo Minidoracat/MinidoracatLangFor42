@@ -1,6 +1,6 @@
 -- 測試 client/ISUI/ItemNameDisplay_Flx.lua（A32 顯示當下補修，issue #7）
 -- 執行：lua scripts/test_item_name_display.lua（須在 repo 根目錄）
--- 驗：只修清單可見列（範圍與原版 renderdetails 的可見判斷一致）、群組列取第一件、改了才標 drawDirty；
+-- 驗：修清單每一列（含捲出畫面的列）、群組列取第一件、改了才標 drawDirty；
 --     包裝只在 MP 客戶端裝一次，且先修再交給原函式畫；提示框畫之前修指著的那件。
 
 local passed, failed = 0, 0
@@ -66,27 +66,26 @@ local function ids()
     return t
 end
 
--- 原版 renderdetails：第 y 列（0 起）畫在 y*h+scroll，top+h<0 或 top>HEIGHT 就不畫（ISInventoryPane.lua:2295-2298）
-local function vanillaVisible(scroll, y) local top = y * 20 + scroll; return not (top + 20 < 0 or top > 200) end
-
-for _, scroll in ipairs({ 0, -400, -1810, -5 }) do
+for _, scroll in ipairs({ 0, -400, -1810 }) do
     fixedCalls = {}
     local pane = makePane(scroll, {})
-    ItemNameDisplayFlx.fixVisibleRows(pane)
-    local got, want = {}, {}
+    ItemNameDisplayFlx.fixRows(pane)
+    local got = {}
     for _, id in ipairs(ids()) do got[id] = true end
-    local exact = true
-    for i = 1, 100 do
-        local visible = vanillaVisible(scroll, i - 1)
-        if visible and not got[i] then exact = false end
-        if got[i] and not visible then exact = false end
-    end
-    check(exact, "scroll " .. scroll .. ": fixes exactly the rows vanilla draws")
+    local all = true
+    for i = 1, 100 do if not got[i] then all = false end end
+    check(all, "scroll " .. scroll .. ": every row's first item is checked")
 end
 
+-- lang7j-cui3：捲出畫面的列被改回全名，重排後跳到第 1 列；畫之前就要修好
 fixedCalls = {}
-local pane, dirty = makePane(0, { [4] = true })
-ItemNameDisplayFlx.fixVisibleRows(pane)
+local pane, dirty = makePane(0, { [99] = true })
+ItemNameDisplayFlx.fixRows(pane)
+check(pane.items[99].code == false and dirty.n == 1, "an off-screen row holding the full type is fixed before the re-sort")
+
+fixedCalls = {}
+pane, dirty = makePane(0, { [4] = true })
+ItemNameDisplayFlx.fixRows(pane)
 check(dirty.n == 1 and dirty.v == true, "a renamed row marks the container dirty once")
 check(pane.items[4].items[3].code == false and pane.items[4].items[4].code == false,
     "a group whose first item had the full type is fixed whole")
@@ -96,13 +95,13 @@ check(othersUntouched, "groups whose first item is fine only cost one call")
 
 fixedCalls = {}
 pane, dirty = makePane(0, {})
-ItemNameDisplayFlx.fixVisibleRows(pane)
+ItemNameDisplayFlx.fixRows(pane)
 check(dirty.n == 0, "nothing renamed, container not marked dirty")
 
 fixedCalls = {}
-ItemNameDisplayFlx.fixVisibleRows({ items = {}, itemHgt = 20, getYScroll = function() return 0 end, getHeight = function() return 200 end })
+ItemNameDisplayFlx.fixRows({ items = {} })
 check(#fixedCalls == 0, "empty row list is a no-op")
-ItemNameDisplayFlx.fixVisibleRows({ itemHgt = 20 })
+ItemNameDisplayFlx.fixRows({ itemHgt = 20 })
 check(#fixedCalls == 0, "pane without rows is a no-op")
 
 -- 單機不裝
