@@ -37,7 +37,8 @@ end
 local client = true
 function isClient() return client end
 local onGameStart
-Events = { OnGameStart = { Add = function(fn) onGameStart = fn end } }
+local onTick = {}
+Events = { OnGameStart = { Add = function(fn) onGameStart = fn end }, OnTick = { Add = function(fn) onTick[#onTick + 1] = fn end } }
 
 -- 原版／CleanUI 的替身：refreshContainer 照 inventory:getItems() 目前名稱分組並排序（名稱升冪）；
 -- renderdetails 容器 dirty 就先分組，再重建 self.items、記下畫得到的列（前 VISIBLE 列）與拖曳列畫出的名稱
@@ -162,14 +163,35 @@ check(#fixedCalls == 3, "pane without inventory is a no-op")
 -- 單機不裝
 client = false
 onGameStart()
-check(ItemNameDisplayFlx.installed ~= true, "single player: wrappers not installed")
+check(ItemNameDisplayFlx.installed ~= true and #onTick == 0, "single player: wrappers and tick check not installed")
 
 client = true
 local origRender, origRefresh = ISInventoryPane.renderdetails, ISInventoryPane.refreshContainer
 onGameStart()
 onGameStart()
 check(ItemNameDisplayFlx.installed == true and ISInventoryPane.renderdetails ~= origRender
-    and ISInventoryPane.refreshContainer ~= origRefresh, "MP client: renderdetails and refreshContainer wrapped")
+    and ISInventoryPane.refreshContainer ~= origRefresh and #onTick == 1, "MP client: renderdetails and refreshContainer wrapped, tick check added")
+local wrappedRender = ISInventoryPane.renderdetails
+onTick[1]()
+check(ISInventoryPane.renderdetails == wrappedRender, "tick does not wrap its own wrapper again")
+
+-- CleanUI＋Snake Utils 把自己的 renderdetails 寫回、CleanUI 切換模式換掉整個類別：下一個 tick 重包
+local restoredRuns = 0
+local realPane = ISInventoryPane
+ISInventoryPane.renderdetails = function(self, doDragged) restoredRuns = restoredRuns + 1; return origRender(self, doDragged) end
+onTick[1]()
+fixedCalls = {}
+local rp, rdirty = makePane(0, { [1] = true })
+rp.itemslist, rp.inventory.dirty = {}, false
+ISInventoryPane.renderdetails(rp, false)
+check(restoredRuns == 1 and rdirty.n == 1 and #fixedCalls > 0, "renderer written back by another mod is wrapped again on the next tick")
+local swapped = { renderdetails = function() end, refreshContainer = function() end }
+local swappedRender, swappedRefresh = swapped.renderdetails, swapped.refreshContainer
+ISInventoryPane = swapped
+onTick[1]()
+check(swapped.renderdetails ~= swappedRender and swapped.refreshContainer ~= swappedRefresh, "swapped pane class is wrapped on the next tick")
+ISInventoryPane = realPane
+ISInventoryPane.renderdetails = wrappedRender
 
 -- 串起來（lang7j-cui3）：5 列只看得到 3 列。伺服器把可見的 a 和捲出畫面的 e、折疊群組裡的第二件 c2 改回全名；
 -- 補修修好 a、標 dirty → renderdetails 重新分組（只一次）→ 畫出來的 3 列都是本機名

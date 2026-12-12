@@ -13,6 +13,9 @@
 --
 -- 只在 MP 客戶端裝：單機的物品名都是本機組的，不會是全名。
 -- OnGameStart 才包：CleanUI 等 MOD 用同路徑檔整份換掉 ISInventoryPane（不保存原函式），載入期包可能被蓋掉。
+-- 之後每 tick 看一次物品欄的兩個方法還是不是這裡包的，不是就重包：CleanUI 開著 Snake Utils 時在前幾個 tick 把
+-- 自己的 renderdetails 寫回（CleanUI_SnakeUtilsRenderCompat.lua restoreCleanUIRenderer）；CleanUI 切換介面模式會把
+-- ISInventoryPane 整個換成另一個類別（CleanUI_InventoryUIModeSwitcher.lua CleanUI_applyInventoryMode）。
 ItemNameDisplayFlx = ItemNameDisplayFlx or {}
 local Fix = ItemNameDisplayFlx
 
@@ -65,21 +68,36 @@ function Fix.fixContainer(inventory)
     for i = 0, items:size() - 1 do fix(items:get(i)) end
 end
 
+local ours = {} -- 這裡做出來的包裝函式
+
+--- 目前的 ISInventoryPane 類別上 renderdetails／refreshContainer 不是這裡包的就包一層（已包過只比對兩次）。
+function Fix.wrapPane()
+    local pane = ISInventoryPane
+    local origRender = pane.renderdetails
+    if origRender and not ours[origRender] then
+        local w = function(self, doDragged)
+            if doDragged then Fix.fixDraggedRows(self) else Fix.fixVisibleRows(self) end
+            return origRender(self, doDragged)
+        end
+        ours[w] = true
+        pane.renderdetails = w
+    end
+    local origRefresh = pane.refreshContainer
+    if origRefresh and not ours[origRefresh] then
+        local w = function(self)
+            Fix.fixContainer(self.inventory)
+            return origRefresh(self)
+        end
+        ours[w] = true
+        pane.refreshContainer = w
+    end
+end
+
 local function install()
     if Fix.installed or not isClient() then return end
     Fix.installed = true
-
-    local origRenderDetails = ISInventoryPane.renderdetails
-    function ISInventoryPane:renderdetails(doDragged)
-        if doDragged then Fix.fixDraggedRows(self) else Fix.fixVisibleRows(self) end
-        return origRenderDetails(self, doDragged)
-    end
-
-    local origRefresh = ISInventoryPane.refreshContainer
-    function ISInventoryPane:refreshContainer()
-        Fix.fixContainer(self.inventory)
-        return origRefresh(self)
-    end
+    Fix.wrapPane()
+    Events.OnTick.Add(Fix.wrapPane)
 
     local origTooltipRender = ISToolTipInv.render
     function ISToolTipInv:render()
