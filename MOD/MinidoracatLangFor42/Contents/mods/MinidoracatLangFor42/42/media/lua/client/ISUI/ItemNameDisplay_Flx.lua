@@ -13,6 +13,8 @@ local Fix = ItemNameDisplayFlx
 
 --- 修 pane 上一幀畫過、這一幀仍在可見範圍的列。pane.items 是原版與 CleanUI renderdetails 每幀重建的列表：
 --- 第 y+1 列是群組表（第一件在 items[1]）或物品本身，畫在 y * itemHgt + YScroll。
+--- 群組照名稱分（ISInventoryPane:refreshContainer 的 itemindex），第一件是全名＝整組都是：整組一起修，
+--- 否則只修第一件、標 drawDirty 重新分組後，其餘幾件會自成一列、帶著全名畫一幀（lang7d-green-a 44 幀）。
 --- 改了名就標 drawDirty，讓原版 renderdetails 接著 refreshContainer 照新名稱重新分組。
 --- @param pane ISInventoryPane
 function Fix.fixVisibleRows(pane)
@@ -25,10 +27,18 @@ function Fix.fixVisibleRows(pane)
     local first = math.max(1, math.ceil(-scroll / h))
     local last = math.min(n, math.floor((pane:getHeight() - scroll) / h) + 1)
     local fixed = false
+    local fix = ItemNameFixFlx.fixFullTypeName
     for i = first, last do
-        local item = rows[i]
-        if type(item) == "table" then item = item.items and item.items[1] end
-        if item and ItemNameFixFlx.fixFullTypeName(item) then fixed = true end
+        local row = rows[i]
+        if type(row) == "table" then
+            local group = row.items
+            if group and group[1] and fix(group[1]) then
+                fixed = true
+                for j = 2, #group do fix(group[j]) end
+            end
+        elseif row and fix(row) then
+            fixed = true
+        end
     end
     if fixed and pane.inventory then pane.inventory:setDrawDirty(true) end
 end

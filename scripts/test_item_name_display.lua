@@ -44,12 +44,13 @@ local function item(i, code)
     return it
 end
 
--- 100 列，每列 20 高、pane 高 200；偶數列是群組（第一件在 items[1]），奇數列是物品本身
+-- 100 列，每列 20 高、pane 高 200；偶數列是群組（第一件在 items[1]，同組名稱相同），奇數列是物品本身
 local function makePane(scroll, codeRows)
     local rows, dirty = {}, { n = 0 }
     for i = 1, 100 do
-        local it = item(i, codeRows[i] == true)
-        rows[i] = (i % 2 == 0) and { items = { it, item(1000 + i, true) } } or it
+        local code = codeRows[i] == true
+        local it = item(i, code)
+        rows[i] = (i % 2 == 0) and { items = { it, it, item(1000 + i, code), item(2000 + i, code) } } or it
     end
     return {
         items = rows, itemHgt = 20,
@@ -87,9 +88,11 @@ fixedCalls = {}
 local pane, dirty = makePane(0, { [4] = true })
 ItemNameDisplayFlx.fixVisibleRows(pane)
 check(dirty.n == 1 and dirty.v == true, "a renamed row marks the container dirty once")
-local groupFirstOnly = true
-for _, it in ipairs(fixedCalls) do if it.id >= 1000 then groupFirstOnly = false end end
-check(groupFirstOnly, "group rows fix their first item only")
+check(pane.items[4].items[3].code == false and pane.items[4].items[4].code == false,
+    "a group whose first item had the full type is fixed whole")
+local othersUntouched = true
+for _, it in ipairs(fixedCalls) do if it.id >= 1000 and it.id ~= 1004 and it.id ~= 2004 then othersUntouched = false end end
+check(othersUntouched, "groups whose first item is fine only cost one call")
 
 fixedCalls = {}
 pane, dirty = makePane(0, {})
