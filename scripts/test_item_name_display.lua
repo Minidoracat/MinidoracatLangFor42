@@ -194,6 +194,13 @@ fixedCalls, drawLog = {}, {}
 p:renderdetails(true)
 check(#fixedCalls == 0 and #drawLog == 1, "dragged pass without a drag scans nothing")
 
+-- 拖曳中：捲出畫面的選取列 e 又被改回全名，拖曳那一遍畫在游標旁的是本機名，不重新分組
+e.code = true
+p.dragging, p.dragStarted, p.selected = 1, true, { [5] = p.items[5] }
+refreshCount, drawLog, inv.dirty = 0, {}, nil
+p:renderdetails(true)
+check(drawLog[1].drawn[1] == "zh-e" and refreshCount == 0 and not inv.dirty, "dragged off-screen row drawn with the local name, no regroup")
+
 local tipItem = item(7, true)
 tipLog = {}
 ISToolTipInv.render({ item = tipItem })
