@@ -1,6 +1,6 @@
 -- 教學保留玩家已啟用的 MOD：原版 startTutorial 會清空 currentGame、用空清單重載 Lua，教學就沒有本翻譯包。
--- 包原版而不整份複製：42.23 起 MOD 檔不能呼叫 deleteAllGameModeSaves／createWorld（LuaManager.disallowModCallers
--- 只看最近一層 Lua frame），要由原版自己呼叫；各版的 GameMode 參數（42.21 字串、42.22 起物件）也由各版原版處理。
+-- 包原版而不整份複製：存檔類呼叫（deleteAllGameModeSaves、createWorld）與 GameMode 參數都交給原版，
+-- 原版改寫法時不必重抄。42.23 測試版曾禁止 MOD 檔呼叫這兩個函式，42.23.0 正式版已拿掉，包原版兩種情況都能用。
 require "OptionScreens/MainScreen"
 
 local vanillaStartTutorial = MainScreen.startTutorial

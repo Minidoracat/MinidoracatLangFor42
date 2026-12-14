@@ -38,7 +38,7 @@ ItemNameFixFlx = ItemNameFixFlx or {}
 -- （generator 另提供 ItemNameFixFlx.ANNOTATED_EN＝EN Stash_AnnotedMap 值）
 -- <AUTO-GEN:ITEM_NAME_MAP START>
 -- 由 scripts/sync_translations.py gen-item-name-map 自動產生，請勿手動編輯
--- 來源：vanilla EN/ItemName.json（共 4889 條）＋ EN UI_foraging_WildFood＋EN IG_UI.json
+-- 來源：vanilla EN/ItemName.json（共 4890 條）＋ EN UI_foraging_WildFood＋EN IG_UI.json
 ItemNameFixFlx = ItemNameFixFlx or {}
 ItemNameFixFlx.WILD_EN = "Wild"
 ItemNameFixFlx.ANNOTATED_EN = "Annotated Map"
@@ -3387,6 +3387,7 @@ ItemNameFixFlx.EN_NAME = {
     ["Base.Note"] = "Note",
     ["Base.Notebook"] = "Notebook",
     ["Base.Notepad"] = "Notepad",
+    ["Base.NutritionistMag"] = "Magazine: Eating Right",
     ["Base.NutsBolts"] = "Nuts and Bolts",
     ["Base.Oatmeal"] = "Bowl of Oatmeal",
     ["Base.OatsRaw"] = "Can of Oats",

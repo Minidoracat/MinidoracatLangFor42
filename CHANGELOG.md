@@ -4,6 +4,26 @@
 
 格式基於 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號遵循 `{PZ版本}-{Mod主版本}.{次版本}.{修訂}` 格式。
 
+## [42.23.0-1.35.6] - 2026-12-14
+
+### Changed
+
+- **對應遊戲 42.23.0 正式版**：本版起需要遊戲 42.23.0 以上，還停在 42.22 或更舊版本的遊戲啟用不了。遊戲已經全面更新到 42.23.0，舊版遊戲請先更新。
+  > 技術要點：`mod.info` `versionMin` 42.21.0 → 42.23.0。原因是 `IGUI_FirearmRadial_ChamberRound` 在 42.23 改成帶彈藥名參數（`Chamber %1`，`ISFirearmRadialMenu.lua:212,247`、`ISInventoryPaneContextMenu.lua:1910`；42.22.2 不帶參數），新譯文在 42.22 呼叫時沒有參數會留下殘字；同時照 2026-12-05 使用者裁定在 42.23 成為穩定版時提高下限。`client/OptionScreens/MainScreen_Flx.lua` 只改檔頭註解：42.23.0 正式版已拿掉 RC1／RC2 的 `LuaManager.disallowModCallers`，原版 `MainScreen.startTutorial` 仍是 `clear()` 後緊接 `requiresResetLua(currentMods)`，包原版的做法照舊。
+- **地圖上兩條鐵路的中文名跟著官方改名**：官方把「雌鹿谷」那兩段鐵路改成通往「山谷站」，地圖上的中文街名改成「路易斯維爾鐵路 (山谷站 - 路易斯維爾)」與「北部鐵路 (馬爾德勞 - 山谷站)」（簡中同步）。沒改的話這兩條會顯示英文。
+  > 技術要點：42.23.0 `media/maps/Muldraugh, KY/streets.xml` 把 `Louisville Railroad (Doe Valley - Louisville)`、`Northern Railroad (Muldraugh - Doe Valley)` 改成 `… (Valley Station - Louisville)`、`… (Muldraugh - Valley Station)`（959 條街名其餘不變）；CH／CN `UI.json` 的 `UI_WorldMapStreet_*` 兩鍵同步換名，`test_streets_sync.py` 959/959。「山谷站」沿用 `MapLabel_ValleyStation`。MiniMap 的中英街名搜尋表另有舊名，由 MiniMap 那邊處理。
+
+### Added
+
+- **新挑戰「荒野迷失」與「末日地堡」有中文了**：名稱、說明，以及讀取存檔畫面的遊戲模式都顯示中文。
+- **補上 42.23.0 其他新增的文字**：電器的「插上插頭／拔掉插頭」與「(未插電)」、槍械的「上膛」、雜誌「營養雜誌: 健康飲食」、手把輪盤的 PVP 開關、沙盒「一天長度」的 1／2／5 分鐘，以及管理員指令、反作弊選項與存檔轉換提示的新說明。
+  > 技術要點：官方 EN 42.22.2 → 42.23.0 新增 16 鍵、改值 4 鍵（`en-diff`）。CH／CN 同步加 `Challenge_InTheWoods_*`、`Challenge_TheBunker_*`、`ContextMenu_PlugIn`／`Unplug`／`Unplugged`、`IGUI_Toggle_PVP`、`Base.NutritionistMag`、`Sandbox_DayLength_option28`–`30`、`Tooltip_Recipe_Nutritionist`、`UI_ServerOptionDesc_NoClipPlayer`、`UI_ServerOption_AntiCheatPacketRate_tooltip`、`UI_optionscreen_binding_ChamberRound`；改 `IGUI_FirearmRadial_ChamberRound`（加 `%1`）、`UI_ServerOptionDesc_NoClip`（改成只對自己）、`UI_worldscreen_SavefileConversion`（改說會自動備份）。另補本包自有的 `IGUI_Gametime_In The Woods`／`IGUI_Gametime_The Bunker`：讀取存檔畫面與主選單錯誤視窗以 `IGUI_Gametime_<存檔模式>` 查鍵、缺鍵就顯示英文模式名（`LoadGameScreen.lua:43,628`、`MainScreen.lua:1051,1084`），官方各語言都沒有這兩鍵（同 HARDCODE_REGISTRY A26⑤）。`ItemNameFix_Flx` 的 EN 反查表重產（4889 → 4890 條，多 `Base.NutritionistMag`）；其餘 4 張 `gen-*` 表內容不變。
+
+### Removed
+
+- **刪掉遊戲已不再使用的舊文字**：影片效果、啟動時載入伺服器清單兩個已移除的選項，以及只有 42.21 還在用的舊鋸金屬配方名與雙倍尺寸紋理選項。
+  > 技術要點：CH／CN 刪 13 鍵：`UI_optionscreen_do_bink_video_effects`、`UI_optionscreen_populateServerListOnStart(Tooltip)`（42.23 `MainOptions.lua` 拿掉這兩個選項，官方 EN 同步刪除）；`a75c26a` 為 42.21 加回的 `Recipes.json` 8 個舊鋸金屬配方鍵與 `UI_optionscreen_texture2x(_tt)`。13 鍵在 42.23.0 的原版 Lua、scripts 與反編譯 Java 都零引用。
+
 ## [42.22.2-1.35.5] - 2026-12-13
 
 ### Fixed

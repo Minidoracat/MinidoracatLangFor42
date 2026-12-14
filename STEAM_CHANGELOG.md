@@ -1,12 +1,19 @@
-[h1][B42]Chinese translation For 42 by Minidoracat 如一漢化組 42.22.2-1.35.5[/h1]
-[i]2026-12-13[/i]
+[h1][B42]Chinese translation For 42 by Minidoracat 如一漢化組 42.23.0-1.35.6[/h1]
+[i]2026-12-14[/i]
 
-[b]English summary[/b]
+[h3]🔄 Changed[/h3]
 [list]
-[*] On multiplayer servers, modded food cooking in an oven or on a stove now keeps its translated name in the inventory list and the item tooltip instead of turning into an item code such as VFX.StuffedSeitanRoast.
+[*] [b]對應遊戲 42.23.0 正式版[/b]：本版起需要遊戲 42.23.0 以上，還停在 42.22 或更舊版本的遊戲啟用不了。遊戲已經全面更新到 42.23.0，舊版遊戲請先更新。
+[*] [b]地圖上兩條鐵路的中文名跟著官方改名[/b]：官方把「雌鹿谷」那兩段鐵路改成通往「山谷站」，地圖上的中文街名改成「路易斯維爾鐵路 (山谷站 - 路易斯維爾)」與「北部鐵路 (馬爾德勞 - 山谷站)」（簡中同步）。沒改的話這兩條會顯示英文。
 [/list]
 
-[h3]🔧 Fixed[/h3]
+[h3]✨ Added[/h3]
 [list]
-[*] [b]多人伺服器上烹飪中的 MOD 食物不再顯示成物品代碼[/b]：在伺服器上用烤箱、爐子煮 MOD 食物（例如 Vanilla Foods Expanded 的料理）時，物品欄和物品提示框的名稱會一直變回「VFX.StuffedSeitanRoast」這類代碼，現在照樣顯示翻譯後的名稱。單機本來就沒有這個問題。
+[*] [b]新挑戰「荒野迷失」與「末日地堡」有中文了[/b]：名稱、說明，以及讀取存檔畫面的遊戲模式都顯示中文。
+[*] [b]補上 42.23.0 其他新增的文字[/b]：電器的「插上插頭／拔掉插頭」與「(未插電)」、槍械的「上膛」、雜誌「營養雜誌: 健康飲食」、手把輪盤的 PVP 開關、沙盒「一天長度」的 1／2／5 分鐘，以及管理員指令、反作弊選項與存檔轉換提示的新說明。
+[/list]
+
+[h3]🗑️ Removed[/h3]
+[list]
+[*] [b]刪掉遊戲已不再使用的舊文字[/b]：影片效果、啟動時載入伺服器清單兩個已移除的選項，以及只有 42.21 還在用的舊鋸金屬配方名與雙倍尺寸紋理選項。
 [/list]
