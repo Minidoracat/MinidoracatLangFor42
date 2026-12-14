@@ -1,6 +1,15 @@
 [h1][B42]Chinese translation For 42 by Minidoracat 如一漢化組 42.23.0-1.35.6[/h1]
 [i]2026-12-14[/i]
 
+[b]English summary[/b]
+[list]
+[*] Now requires Project Zomboid 42.23.0 or newer, matching the 42.23.0 stable release.
+[*] The two railways the game renamed to Valley Station now show their new Chinese names on the map.
+[*] The new challenges "In The Woods" and "The Bunker" are translated, including the game mode shown when loading a save.
+[*] Other new 42.23.0 text is translated: plugging appliances in and out, chambering a round, the Nutritionist magazine, the controller PVP toggle and the new 1, 2 and 5 minute day lengths.
+[*] Removed old text the game no longer uses.
+[/list]
+
 [h3]🔄 Changed[/h3]
 [list]
 [*] [b]對應遊戲 42.23.0 正式版[/b]：本版起需要遊戲 42.23.0 以上，還停在 42.22 或更舊版本的遊戲啟用不了。遊戲已經全面更新到 42.23.0，舊版遊戲請先更新。

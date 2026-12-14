@@ -144,9 +144,9 @@ uv run scripts/decompile.py verify {新版本}
 > **2026-08-18 42.20.3 對版**：依 SOP 逐條 grep 當前 vanilla Lua——B1~B21 全叢集錨點命中、仍為英文字面（B3/B5 內少數項官方已掛鍵，見 §0 42.20.3 Lua 錨點逐條 grep 結果；B6 `doCheatMenu` 仍零呼叫點死碼、B14 :597 仍註解死碼、B20 兩句與「觀察項」`doBedOption` 三句逐字仍在）。B 表全數維持。
 > **2026-08-26 42.20.4 對版**：官方 media 只改 4 份 Lua；`ISWorldObjectContextMenu.lua` 的 B10 三項仍是英文字面，`doBedOption` 三句仍只有定義、全 Lua／Java 零呼叫；`ISInventoryPaneContextMenu.lua` 的動物物品欄 early-return 仍在。其餘 B 表錨點檔未進 manifest 差異，B1~B21 全數維持。
 > **2026-09-28 42.21.0 對版**：B1~B21 全數維持（錨點逐字仍在、零改 getText；`DebugContextMenu.lua` 只改 1 行非字串程式碼）。B10 行號 42.21 為 1941–1958、`doBedOption` 為 2619–2627（全 Lua＋Java 仍零呼叫）；B16 官方修的是 MP 行為（改送 `killInTrailer`），`"Kill"` 字面未變；B19 gate 多 `isCoopHost()`；B15 動物物品欄 early-return 仍在（`ISInventoryPaneContextMenu.lua:141-142`）。125 份變更 Lua 的選單字面 multiset 逐檔完全相同，零新增硬編碼選單項；官方把 7 處英文字面改成 getText（工單視窗 6、沙盒 DEV 覆寫 1），均不在我方修補表內，新鍵已補譯。觀察：`ISInventoryPage.lua:1740` 的 `"!Needs IGUI_ContainerTitle defined for: "` 無 gate，只在 type 與 42.21 新增的 `getDisplayType()` 兩層鍵都查不到時出現。另登記 B22、B23。
-> **2026-12-14 42.23.0 對版**：B1～B24 全數維持。`DebugContextMenu.lua`、`AdminContextMenu.lua` 未改；`ISAdminPowerUI.lua` 只改成 `isCheatSet(CheatType.*)` 與 `GameFile` 讀寫；`check_debug_menu_coverage.py` 167/167 已涵蓋、未涵蓋 0。
 
 > **2026-11-09 42.22.2 對版**：B1～B24 全數維持（錨點逐字仍在、零改 getText）。`DebugContextMenu.lua` 只刪 LastStand 早退與改用 `dir:Rot180()`；B6 `doCheatMenu`（:1097）、觀察項 `doBedOption`（:2655）在全 Lua＋42.22.2 Java 仍零呼叫；B16 `"Kill"` 移到 `ISVehicleAnimalUI.lua:53`；B15 動物物品欄 early-return 仍在（`ISInventoryPaneContextMenu.lua:141-142`）。117 份變更 Lua 的新增行與 9 份新檔沒有一般玩家看得到的新英文。
+> **2026-12-14 42.23.0 對版**：B1～B24 全數維持。`DebugContextMenu.lua`、`AdminContextMenu.lua` 未改；`ISAdminPowerUI.lua` 只改成 `isCheatSet(CheatType.*)` 與 `GameFile` 讀寫；`check_debug_menu_coverage.py` 167/167 已涵蓋、未涵蓋 0。
 
 > **2026-07-29 42.20 對版結論**：B1~B11、B13、B14 **全部「仍存在未變」**——官方檔案路徑無一變動，錨點字串逐字仍在、仍是英文字面、零 `getText`，僅行號 +3～+8 漂移。B6 的 `doCheatMenu` 在 42.20 仍是零呼叫點死碼（vanilla Lua 全樹＋Java 全樹皆無命中）。**B15 拆出兩條移入 D 表**（D4 `ISHealthPanel`、D5 `ISInventoryPage`）。B9 的 `"Tile params:"` 錨點檔案歸屬更正：不在 `DebugContextMenu.lua`，實際位於 `ISUI/ISWorldObjectContextMenu.lua:234`（`option.toolTip:setName("Tile params:")`）。
 
