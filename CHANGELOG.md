@@ -12,12 +12,12 @@
   - 這是原版遊戲本身就給這件物品兩個不同的名字（英文原版是 Wooden Bucket／Large Bucket，官方中文也是「木桶」「大桶」），不是翻譯包譯錯；這次由翻譯包把物品欄的名稱統一成「木桶」。
   > 技術要點：CH／CN `Fluids.json` 的 `Fluid_Container_LargeBucket`「大桶」→「木桶」，和同一件 `Base.BucketLargeWood` 的物品名「木桶」、配方 `MakeWoodenBucket`「製作木桶」、`Tooltip_item_IronBandSmall`「用於製作木桶」一致。有液體容器的物品在物品欄顯示容器名（42.23.0 `InventoryItem.getName` → `FluidContainer.getUiName`，`InventoryItem.java:2473`、`FluidContainer.java:397-440`），建造材料清單用物品名（`Item.getDisplayName`）。原版腳本只有這件用 `ContainerName = Large Bucket`（`media/scripts/generated/items/normal.txt:1497`），本機訂閱的 Workshop MOD 也沒有。官方 EN（Wooden Bucket／Large Bucket）與官方 CH／CN 本來就不一致。另一件 10 單位的 `Base.BucketWood` 原本物品名也是「木桶」，下一條改成「木製水桶」。GitHub issue #8。
 - **更多裝水物品的物品欄名稱和材料清單、配方對上了**：另有 13 種杯、壺、罐、桶在物品欄的名字和材料清單或配方寫的不同（例如做出「陶杯」，物品欄卻叫「馬克杯」），現在大多改成同一個名字（簡中同步）；共用通稱的幾件見最後一點。
-  - 物品改名：銅製水壺→銅水壺、陶杯→陶馬克杯（塑製、燒製的配方一起改）、10 單位的小木桶→木製水桶（和鍛造爐要的「木桶」分開）、雕刻木桶→雕刻水桶。
-  - 物品欄改名：金屬杯→金屬馬克杯、澆水壺→灑水壺、飲料杯→汽水杯、金製／銀製高腳杯→金／銀高腳杯、玻璃罐→罐子（陶罐不再被叫成玻璃罐）；簡中热水瓶→热水袋。
+  - 物品改名：金屬馬克杯→金屬杯（和同一個鍛造配方做的銅杯、金杯、銀杯一致）、銅製水壺→銅水壺、陶杯→陶馬克杯（塑製、燒製的配方一起改）、10 單位的小木桶→木製水桶（和鍛造爐要的「木桶」分開）、雕刻木桶→雕刻水桶。
+  - 物品欄改名：澆水壺→灑水壺、飲料杯→汽水杯、金製／銀製高腳杯→金／銀高腳杯、玻璃罐→罐子（陶罐不再被叫成玻璃罐）；簡中热水瓶→热水袋。
   - 簡中「喷泉杯」改成「汽水杯」，物品名和物品欄一起改，和繁中一致：英文 Fountain Cup 指汽水機裝飲料用的杯子，和噴泉無關。
   - 多數是原版遊戲（英文原版或官方中文）本來就給同一件物品兩個名字，不是翻譯包譯錯；灑水壺、汽水杯、金／銀高腳杯則是翻譯包先前潤色時只改了一邊，這次一併對齊。
   - 罐子、馬克杯、水桶是好幾種物品共用的物品欄名稱，所以玻璃罐、陶罐、陶馬克杯、木製水桶、雕刻水桶在物品欄仍顯示較短的通稱，但不會再被叫成別的東西。
-  > 技術要點：只改 CH／CN 翻譯檔。`Fluids.json`：`Fluid_Container_Metal_Cup`→金屬馬克杯、`Jar`→罐子（CH、CN）；`WateringCan`→灑水壺、`CupFountain`→汽水杯、`Goblet_Gold`／`Goblet_Silver`→金／銀高腳杯（CH）；`HotWaterBottle`→热水袋（CN）；CN `CupFountain` 與 `Base.FountainCup`、`Base.FountainCupWater` 的物品名「喷泉杯」→「汽水杯」。`ItemName.json`：`Base.Kettle_Copper`→銅水壺、`Base.ClayMug`→陶馬克杯、`Base.ClayMugUnfired`→黏土馬克杯 (未燒製)、`Base.HotDrinkClay`→陶馬克杯 (熱飲)、`Base.BucketWood`→木製水桶、`Base.BucketCarved` 與 4 種裝料版→雕刻水桶。`Recipes.json`：`MakeClayMug`、`Recipe_MakeClayMug`、`FireClayMug`、`FireClayMugGlazed`、`CarveBucket`。容器名只影響物品欄與提示框；改之前全掃原版腳本確認單件容器名只有那件在用；共用的 `Jar`（4 件）、`Mug`（4 件）、`Bucket`（6 件）改物品名或用通稱，不改成任一件的專名。本機訂閱 MOD 中 Vanilla Foods Expanded 的玻璃罐也用 `Jar`，會一起顯示「罐子」。
+  > 技術要點：只改 CH／CN 翻譯檔。`Fluids.json`：`Fluid_Container_Jar`→罐子（CH、CN）；`WateringCan`→灑水壺、`CupFountain`→汽水杯、`Goblet_Gold`／`Goblet_Silver`→金／銀高腳杯（CH）；`HotWaterBottle`→热水袋（CN）；CN `CupFountain` 與 `Base.FountainCup`、`Base.FountainCupWater` 的物品名「喷泉杯」→「汽水杯」。`ItemName.json`：`Base.MetalCup`→金屬杯（`Forge_Cup` 的 `metalMapper` 同時產出 `CopperCup`／`GoldCup`／`SilverCup`，本包譯銅杯／金杯／銀杯）、`Base.Kettle_Copper`→銅水壺、`Base.ClayMug`→陶馬克杯、`Base.ClayMugUnfired`→黏土馬克杯 (未燒製)、`Base.HotDrinkClay`→陶馬克杯 (熱飲)、`Base.BucketWood`→木製水桶、`Base.BucketCarved` 與 4 種裝料版→雕刻水桶。`Recipes.json`：`MakeClayMug`、`Recipe_MakeClayMug`、`FireClayMug`、`FireClayMugGlazed`、`CarveBucket`。容器名只影響物品欄與提示框；改之前全掃原版腳本確認單件容器名只有那件在用；共用的 `Jar`（4 件）、`Mug`（4 件）、`Bucket`（6 件）改物品名或用通稱，不改成任一件的專名。本機訂閱 MOD 中 Vanilla Foods Expanded 的玻璃罐也用 `Jar`，會一起顯示「罐子」。
 
 ## [42.23.0-1.35.6] - 2026-12-14
 
