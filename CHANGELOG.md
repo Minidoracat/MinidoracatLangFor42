@@ -4,6 +4,13 @@
 
 格式基於 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號遵循 `{PZ版本}-{Mod主版本}.{次版本}.{修訂}` 格式。
 
+## [Unreleased]
+
+### Fixed
+
+- **做出來的木桶不再叫「大桶」**：用木工做的木桶（蓋簡易鍛造爐、高階鍛造爐要的材料）在物品欄以前顯示「空 大桶」「大桶 (水)」，建造材料清單和配方卻寫「木桶」，看起來像兩件不同的東西。現在物品欄也寫「木桶」（簡中同步）。
+  > 技術要點：CH／CN `Fluids.json` 的 `Fluid_Container_LargeBucket`「大桶」→「木桶」，和同一件 `Base.BucketLargeWood` 的物品名「木桶」、配方 `MakeWoodenBucket`「製作木桶」、`Tooltip_item_IronBandSmall`「用於製作木桶」一致。有液體容器的物品在物品欄顯示容器名（42.23.0 `InventoryItem.getName` → `FluidContainer.getUiName`，`InventoryItem.java:2473`、`FluidContainer.java:397-440`），建造材料清單用物品名（`Item.getDisplayName`）。原版腳本只有這件用 `ContainerName = Large Bucket`（`media/scripts/generated/items/normal.txt:1497`），本機訂閱的 Workshop MOD 也沒有。官方 EN（Wooden Bucket／Large Bucket）與官方 CH／CN 本來就不一致。另一件 10 單位的 `Base.BucketWood` 物品名也是「木桶」、容器名「水桶」，沒有改。GitHub issue #8。
+
 ## [42.23.0-1.35.6] - 2026-12-14
 
 ### Changed
