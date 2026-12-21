@@ -1,28 +1,26 @@
-[h1][B42]Chinese translation For 42 by Minidoracat 如一漢化組 42.23.0-1.35.6[/h1]
-[i]2026-12-14[/i]
+[h1][B42]Chinese translation For 42 by Minidoracat 如一漢化組 42.23.0-1.35.7[/h1]
+[i]2026-12-21[/i]
 
 [b]English summary[/b]
 [list]
-[*] Now requires Project Zomboid 42.23.0 or newer, matching the 42.23.0 stable release.
-[*] The two railways the game renamed to Valley Station now show their new Chinese names on the map.
-[*] The new challenges "In The Woods" and "The Bunker" are translated, including the game mode shown when loading a save.
-[*] Other new 42.23.0 text is translated: plugging appliances in and out, chambering a round, the Nutritionist magazine, the controller PVP toggle and the new 1, 2 and 5 minute day lengths.
-[*] Removed old text the game no longer uses.
+[*] The wooden bucket you build for the forge is now called the same in your inventory as in the build materials list, instead of showing a different name.
+[*] 13 more cups, kettles, jars and buckets now use the same Chinese name in the inventory as in crafting recipes and materials lists.
+[*] Simplified Chinese now calls the Fountain Cup a soda cup instead of a literal "fountain cup".
+[*] Jars, mugs and buckets that share one inventory name now show a general name that fits every item in the group.
 [/list]
 
-[h3]🔄 Changed[/h3]
+[h3]🔧 Fixed[/h3]
 [list]
-[*] [b]對應遊戲 42.23.0 正式版[/b]：本版起需要遊戲 42.23.0 以上，還停在 42.22 或更舊版本的遊戲啟用不了。遊戲已經全面更新到 42.23.0，舊版遊戲請先更新。
-[*] [b]地圖上兩條鐵路的中文名跟著官方改名[/b]：官方把「雌鹿谷」那兩段鐵路改成通往「山谷站」，地圖上的中文街名改成「路易斯維爾鐵路 (山谷站 - 路易斯維爾)」與「北部鐵路 (馬爾德勞 - 山谷站)」（簡中同步）。沒改的話這兩條會顯示英文。
+[*] [b]做出來的木桶不再叫「大桶」[/b]：用木工做的木桶（蓋簡易鍛造爐、高階鍛造爐要的材料）在物品欄以前顯示「空 大桶」「大桶 (水)」，建造材料清單和配方卻寫「木桶」，看起來像兩件不同的東西。現在物品欄也寫「木桶」（簡中同步）。
+[list]
+[*] 這是原版遊戲本身就給這件物品兩個不同的名字（英文原版是 Wooden Bucket／Large Bucket，官方中文也是「木桶」「大桶」），不是翻譯包譯錯；這次由翻譯包把物品欄的名稱統一成「木桶」。
 [/list]
-
-[h3]✨ Added[/h3]
+[*] [b]更多裝水物品的物品欄名稱和材料清單、配方對上了[/b]：另有 13 種杯、壺、罐、桶在物品欄的名字和材料清單或配方寫的不同（例如做出「陶杯」，物品欄卻叫「馬克杯」），現在大多改成同一個名字（簡中同步）；共用通稱的幾件見最後一點。
 [list]
-[*] [b]新挑戰「荒野迷失」與「末日地堡」有中文了[/b]：名稱、說明，以及讀取存檔畫面的遊戲模式都顯示中文。
-[*] [b]補上 42.23.0 其他新增的文字[/b]：電器的「插上插頭／拔掉插頭」與「(未插電)」、槍械的「上膛」、雜誌「營養雜誌: 健康飲食」、手把輪盤的 PVP 開關、沙盒「一天長度」的 1／2／5 分鐘，以及管理員指令、反作弊選項與存檔轉換提示的新說明。
+[*] 物品改名：金屬馬克杯→金屬杯（和同一個鍛造配方做的銅杯、金杯、銀杯一致）、銅製水壺→銅水壺、陶杯→陶馬克杯（塑製、燒製的配方一起改）、10 單位的小木桶→木製水桶（和鍛造爐要的「木桶」分開）、雕刻木桶→雕刻水桶。
+[*] 物品欄改名：澆水壺→灑水壺、飲料杯→汽水杯、金製／銀製高腳杯→金／銀高腳杯、玻璃罐→罐子（陶罐不再被叫成玻璃罐）；簡中热水瓶→热水袋。
+[*] 簡中「喷泉杯」改成「汽水杯」，物品名和物品欄一起改，和繁中一致：英文 Fountain Cup 指汽水機裝飲料用的杯子，和噴泉無關。
+[*] 多數是原版遊戲（英文原版或官方中文）本來就給同一件物品兩個名字，不是翻譯包譯錯；灑水壺、汽水杯、金／銀高腳杯則是翻譯包先前潤色時只改了一邊，這次一併對齊。
+[*] 罐子、馬克杯、水桶是好幾種物品共用的物品欄名稱，所以玻璃罐、陶罐、陶馬克杯、木製水桶、雕刻水桶在物品欄仍顯示較短的通稱，但不會再被叫成別的東西。
 [/list]
-
-[h3]🗑️ Removed[/h3]
-[list]
-[*] [b]刪掉遊戲已不再使用的舊文字[/b]：影片效果、啟動時載入伺服器清單兩個已移除的選項，以及只有 42.21 還在用的舊鋸金屬配方名與雙倍尺寸紋理選項。
 [/list]
