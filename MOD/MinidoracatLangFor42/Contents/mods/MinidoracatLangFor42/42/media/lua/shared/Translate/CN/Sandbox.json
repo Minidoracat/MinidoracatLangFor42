@@ -1080,7 +1080,7 @@
     "Sandbox_ClayLakeChance_tooltip": "将泥土地面转变为黏土地面的几率. 适用于湖泊.",
     "Sandbox_ClayRiverChance": "黏土生成几率 - 河流",
     "Sandbox_ClayRiverChance_tooltip": "将泥土地面转变为黏土地面的几率. 适用于河流.",
-    "Sandbox_GeneratorTileRange": "发电机供电范围",
+    "Sandbox_GeneratorTileRange": "发电机供电范围 (格数)",
     "Sandbox_GeneratorVerticalPowerRange": "发电机垂直供电范围",
     "Sandbox_GeneratorVerticalPowerRange_tooltip": "发电机能够供电的上下楼层数.",
     "Sandbox_DayNightCycle": "昼夜循环模式",
