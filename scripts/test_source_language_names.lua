@@ -139,11 +139,22 @@ check("CN 配方名剪報",
 -- ============ RecipeLiterature：「不想要」的標記（卡 #528） ============
 -- 照 InventoryItem.isUnwanted／setUnwanted：標記存在玩家 modData，鍵是物品的 collectibleKey。
 IsoPlayer = { getUnwantedModDataString = function(key) return "itemUnwanted:" .. key end }
-local function newPlayer()
-    local player = { modData = {} }
+-- saved＝伺服器存檔那份：setUnwanted 送出整張表，但連線完成（伺服器配好線上編號）前送的進不去。
+local online = {}
+function getPlayerByOnlineID(id) return online[id] end
+local function newPlayer(offline)
+    local player = { modData = {}, saved = {}, id = #online + 1, sends = 0 }
     function player:getModData() return self.modData end
     function player:isUnwanted(key) return self.modData["itemUnwanted:" .. key] == true end
-    function player:setUnwanted(key, value) self.modData["itemUnwanted:" .. key] = value end
+    function player:setUnwanted(key, value)
+        self.modData["itemUnwanted:" .. key] = value
+        self.sends = self.sends + 1
+        if online[self.id] ~= self then return end
+        for k, v in pairs(self.modData) do self.saved[k] = v end
+    end
+    function player:getOnlineID() return self.id end
+    function player:isExistInTheWorld() return true end
+    if not offline then online[player.id] = player end
     return player
 end
 local players
@@ -185,6 +196,30 @@ check("名稱早就是本機語言不重設", clip.sets, nil)
 clip = clipping(nil)
 check("沒有記號的剪報照樣換名稱", fillContainer(clip), LOCAL)
 check("沒有記號的不補一個", clip.modData.collectibleKey, nil)
+check("記號不是文字的照樣換名稱、不中斷掃描", fillContainer(clipping(5)), LOCAL)
+
+-- 登入：OnCreatePlayer／OnGameStart 早於連線完成，那時補記只留在本機、存檔裡沒有
+players = { [0] = newPlayer(true) }
+local me = players[0]
+me.modData["itemUnwanted:" .. LOCAL] = true
+clip = clipping(SOURCE)
+local carried = makeItem(clip)
+function me:getInventory()
+    return { getItems = function()
+        return { size = function() return 1 end, get = function() return carried end }
+    end }
+end
+handlers.OnCreatePlayer(0, me)
+handlers.OnGameStart()
+check("連線完成前照樣換名稱", clip.name, LOCAL)
+check("連線完成前不補記", me.sends, 0)
+online[me.id] = me
+RecipeLiteratureFlx.fixItemName(carried)
+check("給別的 MOD 用的改名不動玩家的標記", me.sends, 0)
+handlers.EveryOneMinute()
+check("連線完成後補記，伺服器存檔也有", me.saved["itemUnwanted:" .. SOURCE], true)
+handlers.EveryOneMinute()
+check("補過就不再送", me.sends, 1)
 
 print(string.format("passed=%d failed=%d", passed, failed))
 os.exit(failed == 0 and 0 or 1)

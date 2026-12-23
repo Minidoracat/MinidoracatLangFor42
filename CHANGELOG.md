@@ -16,9 +16,9 @@
   > 技術要點：`ItemNameFix_Flx` 新增 `ItemNameFixFlx.FOOD_ZH_NAMES`（`gen-item-name-map` 產，原版 722 種食物的內建與本包 CH／CN 譯名），只在多人、名稱等於該物品自己的某個譯名時才換；加過配料或調味料的演化食譜成品由 `EvolvedRecipeName_Flx` 處理，切片（例如披薩片）照換。MOD 食物、本包以前用過的舊譯名不在內。
 - **食譜剪報、圖紙標「不想要」之後，換語言也認得到**：以前換遊戲語言，或裝翻譯包之前就標過的，會變回沒標。現在翻譯包只換顯示的名稱，不再動用來記住標記的資料。
   - 用舊版翻譯包標過的，更新後第一次看到那張剪報或圖紙時會自動接上，不用重標。如果更新前就換了語言，切回當時的語言看過一次就會接上。
-  > 技術要點：`RecipeLiterature_Flx` 不再把 `modData.collectibleKey`（生成當下語言的整串名稱，`ItemCodeOnCreate.java:349-357,403`）改成本機語言；`InventoryItem.isUnwanted`／`setUnwanted` 用它當玩家身上的鍵。舊版記在本機語言名稱底下的標記，看到物品時補記到物品自己的鍵上，該鍵已有紀錄（含取消後的 `false`）就不補。
-- **加泰隆尼亞語等語言的義大利麵鍋不再一直換名字**：加了四類以上食材的料理，名稱剛好和鍋子的英文名相同時，會在兩個名稱之間來回跳。捷克、丹麥、德、西、芬、法、義、土耳其文的部分料理也有同樣問題，一起修好；繁中、簡中、英文沒有這個問題。
-  > 技術要點：加過配料或調味料的演化食譜成品（`EvolvedRecipeNameFlx.isRecipeResult`），`ItemNameFix_Flx` 的英文還原分支也不碰，名稱只由 `EvolvedRecipeName_Flx` 決定。
+  > 技術要點：`RecipeLiterature_Flx` 不再把 `modData.collectibleKey`（生成當下語言的整串名稱，`ItemCodeOnCreate.java:349-357,403`）改成本機語言；`InventoryItem.isUnwanted`／`setUnwanted` 用它當玩家身上的鍵。舊版記在本機語言名稱底下的標記，看到物品時補記到物品自己的鍵上，該鍵已有紀錄（含取消後的 `false`）就不補；多人要等連線完成才補，之前送的進不了伺服器存檔。
+- **加泰隆尼亞語等語言的義大利麵鍋不再一直換名字**：加了四類以上食材的料理，名稱剛好和鍋子的英文名相同時，會在兩個名稱之間來回跳，現在固定顯示菜名。繁中、簡中、英文本來就沒有這個問題。
+  > 技術要點：加過配料或調味料的演化食譜成品（`EvolvedRecipeNameFlx.isRecipeResult`），`ItemNameFix_Flx` 的英文還原分支也不碰，名稱只由 `EvolvedRecipeName_Flx` 決定。照原版資料比對，德、芬、法、義、土耳其文也有這種料理（菜名等於物品英文名、物品譯名不同、可放四種以上食材）。
 - **多人遊戲釣到的魚改顯示中文名**：以前會一直顯示「Big Largemouth Bass - 26cm」這種英文名，這個修正其實早就寫了，但一直沒有生效。
   > 技術要點：`DynamicItemName_Flx` 拿帶「(新鮮, 生)」的 `getName()` 做精確比對，永遠不中；改用 `getDisplayName()`，並補上原本漏掉的「傳奇」大小（`IGUI_Fish_Legendary`）。`AnimalProductName_Flx` 的肉品同樣改掉，不再每次掃描都重設一次名稱。
 

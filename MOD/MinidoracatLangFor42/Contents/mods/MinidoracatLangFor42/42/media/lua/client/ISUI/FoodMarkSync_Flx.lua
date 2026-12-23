@@ -27,10 +27,12 @@ local function namelessSync(item)
     return false
 end
 
---- 包 ISInventoryPaneContextMenu[name](items, item2, value, player)；mark 只設本機欄位。
+--- 包 ISInventoryPaneContextMenu[name](items, item2, value, ...)；mark 只設本機欄位。
+--- 只有 onNoRecipes 多一個 player；Kahlua 少傳固定參數時不補 nil，所以放在 ... 裡。
 local function wrap(name, mark)
     local orig = ISInventoryPaneContextMenu[name]
-    ISInventoryPaneContextMenu[name] = function(items, item2, value, player)
+    ISInventoryPaneContextMenu[name] = function(items, item2, value, ...)
+        local player = ...
         local rest = {}
         for _, item in ipairs(items) do
             local nameless, owner = namelessSync(item)
@@ -41,7 +43,7 @@ local function wrap(name, mark)
                 rest[#rest + 1] = item
             end
         end
-        if #rest > 0 then return orig(rest, item2, value, player) end
+        if #rest > 0 then return orig(rest, item2, value, ...) end
     end
 end
 

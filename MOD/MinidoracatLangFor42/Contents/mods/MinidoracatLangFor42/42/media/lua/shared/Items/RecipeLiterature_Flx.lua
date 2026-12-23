@@ -145,37 +145,44 @@ local function buildTranslatedRecipeLiteratureName(item)
     return getText("IGUI_MagazineNameNoIssue", itemName, recipeName)
 end
 
+-- 多人連線完成前不能記標記：那時送出的玩家資料進不了伺服器存檔，之後又因為本機已有紀錄不再送；
+-- 線上編號也還是預設值（IsoPlayer.onlineId = 1），可能寫到別的玩家身上。等下一次掃描再記。
+local function canSaveMark(player)
+    return not isClient()
+        or (player:isExistInTheWorld() and getPlayerByOnlineID(player:getOnlineID()) == player)
+end
+
 -- 「不想要」記在玩家身上，用物品的 collectibleKey 當記號（InventoryItem.isUnwanted）。這個記號是生成時的名稱，
 -- 不能跟著顯示名換，否則換語言或裝本包前標過的都認不到。1.35.7 以前的本包會換，那時標的記在本機語言的名稱底下，
 -- 看到物品時補記到它自己的記號上；只在還沒有紀錄（nil）時補，玩家之後取消（false）就不會又被標回來。
 local function carryOldUnwantedMark(item, localName)
     local key = item:getModData().collectibleKey
-    if not key or key == localName then return end
+    if type(key) ~= "string" or key == localName then return end
     for playerIndex = 0, 3 do
         local player = getSpecificPlayer(playerIndex)
         if player and player:isUnwanted(localName)
-            and player:getModData()[IsoPlayer.getUnwantedModDataString(key)] == nil then
+            and player:getModData()[IsoPlayer.getUnwantedModDataString(key)] == nil and canSaveMark(player) then
             player:setUnwanted(key, true)
         end
     end
 end
 
-local function fixRecipeLiteratureName(item)
+local function fixRecipeLiteratureName(item, carryMark)
     if not item then return 0 end
     if not DYNAMIC_RECIPE_LITERATURE_TYPE_SET[item:getFullType()] then return 0 end
 
     local newName = buildTranslatedRecipeLiteratureName(item)
     if not newName then return 0 end
-    carryOldUnwantedMark(item, newName)
+    if carryMark then carryOldUnwantedMark(item, newName) end
     if newName == item:getName() then return 0 end
 
     item:setName(newName)
     return 1
 end
 
--- 給 ItemNameApi_Flx.lua（CatLangFor42.fixItemNames）逐件呼叫
+-- 給 ItemNameApi_Flx.lua（CatLangFor42.fixItemNames）逐件呼叫；那是別的 MOD 查名稱用的，只改本機名稱、不動玩家的標記
 RecipeLiteratureFlx = RecipeLiteratureFlx or {}
-RecipeLiteratureFlx.fixItemName = fixRecipeLiteratureName
+RecipeLiteratureFlx.fixItemName = function(item) return fixRecipeLiteratureName(item, false) end
 
 local function fixContainer(container)
     if not container or not instanceof(container, "ItemContainer") then return 0 end
@@ -188,7 +195,7 @@ local function fixContainer(container)
         if items then
             for i = 0, items:size() - 1 do
                 local item = items:get(i)
-                fixed = fixed + fixRecipeLiteratureName(item)
+                fixed = fixed + fixRecipeLiteratureName(item, true)
 
                 if item and item:IsInventoryContainer() then
                     local childContainer = item:getInventory()
