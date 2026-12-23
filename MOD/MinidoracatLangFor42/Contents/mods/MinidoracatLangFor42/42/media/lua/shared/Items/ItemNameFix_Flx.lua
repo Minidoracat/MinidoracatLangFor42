@@ -5875,10 +5875,16 @@ local function restoreFullTypeName(item, fullType)
     return false
 end
 
+-- 加過配料或調味料的演化食譜成品：組出來的菜名可能剛好等於譯名（義大利麵）或英文原名（加泰隆尼亞語的 Pasta），
+-- 名稱歸 EvolvedRecipeName_Flx 管，兩邊都改會每輪互蓋。
+local function isComposedDish(item)
+    return instanceof(item, "Food") and (item:haveExtraItems() or item:hasSpices())
+        and EvolvedRecipeNameFlx.isRecipeResult(item)
+end
+
 -- 原版食物的名稱是它自己的某個中文譯名時，換成本機譯名（卡 #528）。只認這件物品自己的譯名，
 -- 所以兩種食物共用同一個譯名也不會改錯；認不出來就不動。
--- 加過配料或調味料的演化食譜成品不碰：組出來的菜名可能剛好等於譯名（義大利麵），名稱歸 EvolvedRecipeName_Flx 管，
--- 兩邊都改會每輪互蓋。單機不做：單機的 setName 會存檔，而這個污染只在 MP 發生。
+-- 單機不做：單機的 setName 會存檔，而這個污染只在 MP 發生。
 local function restoreZhFoodName(item, fullType, rawName, localName, zhNames)
     local base, newName = rawName, localName
     if rawName:sub(-#WILD_SUFFIX_ZH) == WILD_SUFFIX_ZH then
@@ -5888,8 +5894,7 @@ local function restoreZhFoodName(item, fullType, rawName, localName, zhNames)
     if newName == rawName or localName == fullType then return end
     for i = 1, #zhNames do
         if base == zhNames[i] then
-            if isClient() and instanceof(item, "Food") and not ((item:haveExtraItems() or item:hasSpices())
-                    and EvolvedRecipeNameFlx.isRecipeResult(item)) then
+            if isClient() and instanceof(item, "Food") and not isComposedDish(item) then
                 item:setName(newName)
             end
             return
@@ -6026,7 +6031,7 @@ local function fixItemName(item)
     if not enName or localName == enName then return end
 
     if rawName == enName then
-        item:setName(localName)
+        if not isComposedDish(item) then item:setName(localName) end
     elseif rawName == (enName .. WILD_SUFFIX_EN) then
         item:setName(localName .. " (" .. getText("UI_foraging_WildFood") .. ")")
     else

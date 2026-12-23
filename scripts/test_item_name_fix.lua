@@ -369,6 +369,16 @@ check("別的 MOD 把原版食物改成非食物 → 不動也不出錯",
 check("只有調味料的菜剛好同名 → 不動",
     { fullType = "Base.PastaPot", name = "義大利麵", display = "蒸煮鍋 (義大利麵)", spices = true }, "義大利麵")
 
+-- 加泰隆尼亞語的四類食材菜名「Pasta」剛好等於鍋子的英文原名
+for _, mode in ipairs({ "extra", "spices" }) do
+    check("有配料的菜剛好等於英文原名 → 不動（" .. mode .. "）",
+        { fullType = "Base.PastaPot", name = "Pasta", display = "Olla de pasta", [mode] = true }, "Pasta")
+end
+check("沒加料的鍋是英文原名 → 換成本機語言",
+    { fullType = "Base.PastaPot", name = "Pasta", display = "Olla de pasta" }, "Olla de pasta")
+check("有配料但不是演化食譜成品（披薩片）是英文原名 → 換成本機語言",
+    { fullType = "Base.Pizza", name = ItemNameFixFlx.EN_NAME["Base.Pizza"], display = "披薩片", extra = true }, "披薩片")
+
 mpClient = false
 check("單機不換中文譯名（setName 會進存檔）",
     { fullType = "Base.Cabbage", name = "卷心菜", display = "高麗菜" }, "卷心菜")

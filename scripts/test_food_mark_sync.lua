@@ -90,7 +90,8 @@ check("重複觸發不重複包", ISInventoryPaneContextMenu.onFavorite, wrapped
 local cabbage, bacon = makeItem("cabbage", "Food", me), makeItem("bacon", "Food", me)
 local steak = makeItem("steak", "Food", me, true) -- 帶自訂名旗標（屠宰肉、玩家改過名）
 local hammer = makeItem("hammer", "HandWeapon", me)
-local boxed, floor, theirs = makeItem("boxed", "Food", crate), makeItem("floor", "Food", nil), makeItem("theirs", "Food", other)
+local boxed, theirs = makeItem("boxed", "Food", crate), makeItem("theirs", "Food", other)
+local floor, floorSteak = makeItem("floor", "Food", nil), makeItem("floorSteak", "Food", nil, true)
 local menu = ISInventoryPaneContextMenu
 
 for _, value in ipairs({ true, false }) do
@@ -113,8 +114,14 @@ check("自訂名食物照原路", packets(), "SyncItemFields:steak ItemStats:ste
 menu.onNoRecipes({ boxed }, nil, true, me)
 check("箱子裡的食物照原路（原版就不送）", packets(), "")
 check("箱子裡的食物標記有設", boxed.modData.itemNoRecipes, "Me")
-menu.onNoRecipes({ floor }, nil, true, me)
-check("地上的食物照原路", packets(), "ItemStats:floor")
+for _, value in ipairs({ true, false }) do
+    menu.onNoRecipes({ floor, floorSteak }, nil, value, me)
+    check("地上的食物什麼都不送（含帶自訂名旗標的）", packets(), "")
+    check("地上的食物在自己畫面標記", floor.modData.itemNoRecipes, value and "Me" or false)
+    check("地上帶自訂名旗標的也標記", floorSteak.modData.itemNoRecipes, value and "Me" or false)
+end
+menu.onNoRecipes({ floor, cabbage, hammer }, nil, true, me)
+check("地上和身上一起選：只有身上的送標記", packets(), "SyncItemFields:cabbage SyncItemFields:hammer")
 menu.onNoRecipes({ theirs }, nil, true, me)
 check("別的玩家身上的食物照原路", packets(), "")
 

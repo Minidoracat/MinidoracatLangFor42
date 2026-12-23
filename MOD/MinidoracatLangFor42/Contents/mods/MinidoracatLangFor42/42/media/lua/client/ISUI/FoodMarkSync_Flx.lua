@@ -6,20 +6,25 @@
 -- 這裡改成先設本機欄位，再叫全域 syncItemFields（LuaManager.java:12230-12240）：它只送 SyncItemFields，最愛與 modData
 -- 都在裡面，名稱只在 isCustomName 時才帶（SyncItemFieldsPacket.write）。
 --
--- 只管本機玩家身上（含背包裡的背包）、沒有自訂名旗標的食物，其他一律交給原函式。帶旗標的（屠宰肉、玩家改過名的菜）
--- 不能走這條：SyncItemFields 帶的是含「新鮮、生」的 getName()，要靠後面那個 ItemStats 蓋回乾淨的名稱。
+-- 本機玩家身上（含背包裡的背包）、沒有自訂名旗標的食物走這條。帶旗標的（屠宰肉、玩家改過名的菜）交給原函式：
+-- SyncItemFields 帶的是含「新鮮、生」的 getName()，要靠後面那個 ItemStats 蓋回乾淨的名稱。
+-- 地上的食物原版只送 ItemStats，名稱寫過去、標記不在裡面，所以什麼都不送，只在自己畫面標記（使用者 2026-12-23 選）。
+-- 箱子、車廂、地上背包裡的食物原版在客戶端就不送（INetworkPacket.sendToRelative 只在伺服器動作），照走原函式。
 --
 -- OnGameStart 才包：CleanUI 用同路徑檔整份換掉 ISInventoryPaneContextMenu，載入期包會被蓋掉。
 FoodMarkSyncFlx = FoodMarkSyncFlx or {}
 local Fix = FoodMarkSyncFlx
 
---- 這件物品能不帶名稱同步時，回傳拿著它的本機玩家；否則 nil（走原函式）。
-local function namelessSyncOwner(item)
-    if not instanceof(item, "Food") or item:isCustomName() then return nil end
+--- 要不要自己處理（不走原函式）；第二個回傳值是要同步標記的本機玩家，地上的食物沒有。
+local function namelessSync(item)
+    if not instanceof(item, "Food") then return false end
     local outer = item:getOutermostContainer()
-    local owner = outer and outer:getParent()
-    if owner and instanceof(owner, "IsoPlayer") and owner:isLocalPlayer() then return owner end
-    return nil
+    if not outer then return true end -- 在地上
+    local owner = outer:getParent()
+    if not item:isCustomName() and owner and instanceof(owner, "IsoPlayer") and owner:isLocalPlayer() then
+        return true, owner
+    end
+    return false
 end
 
 --- 包 ISInventoryPaneContextMenu[name](items, item2, value, player)；mark 只設本機欄位。
@@ -28,10 +33,10 @@ local function wrap(name, mark)
     ISInventoryPaneContextMenu[name] = function(items, item2, value, player)
         local rest = {}
         for _, item in ipairs(items) do
-            local owner = namelessSyncOwner(item)
-            if owner then
+            local nameless, owner = namelessSync(item)
+            if nameless then
                 mark(item, value, player)
-                syncItemFields(owner, item)
+                if owner then syncItemFields(owner, item) end
             else
                 rest[#rest + 1] = item
             end

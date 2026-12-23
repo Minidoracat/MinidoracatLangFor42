@@ -62,6 +62,7 @@ __classmetatables = {
 
 -- ============ stubs ============
 local function makeItem(def)
+    def.modData = def.modData or {}
     return {
         getFullType = function() return def.fullType end,
         getDisplayName = function() return def.name end,
@@ -69,7 +70,7 @@ local function makeItem(def)
         getName = function() return def.deco and def.name .. " (" .. def.deco .. ")" or def.name end,
         setName = function(_, name) def.name, def.sets = name, (def.sets or 0) + 1 end,
         setCustomName = function() end,
-        getModData = function() return {} end,
+        getModData = function() return def.modData end,
         getDeadBodyObject = function() return nil end,
         getLearnedRecipes = function()
             return { size = function() return 1 end, get = function() return def.recipe end }
@@ -134,6 +135,56 @@ check("CN 配方名剪報",
     fillContainer({ fullType = "Base.RecipeClipping", name = "食谱剪报: 准备玛芬蛋糕",
         recipe = "准备玛芬蛋糕", display = "Recipe Clipping" }),
     "Recipe Clipping: Prepare Muffins")
+
+-- ============ RecipeLiterature：「不想要」的標記（卡 #528） ============
+-- 照 InventoryItem.isUnwanted／setUnwanted：標記存在玩家 modData，鍵是物品的 collectibleKey。
+IsoPlayer = { getUnwantedModDataString = function(key) return "itemUnwanted:" .. key end }
+local function newPlayer()
+    local player = { modData = {} }
+    function player:getModData() return self.modData end
+    function player:isUnwanted(key) return self.modData["itemUnwanted:" .. key] == true end
+    function player:setUnwanted(key, value) self.modData["itemUnwanted:" .. key] = value end
+    return player
+end
+local players
+function getSpecificPlayer(index) return players[index] end
+
+local SOURCE = "食譜剪報: 製作麵包麵糰"
+local LOCAL = "Recipe Clipping: Prepare Bread Dough"
+local function clipping(key)
+    return { fullType = "Base.RecipeClipping", name = SOURCE, recipe = "製作麵包麵糰", display = "Recipe Clipping",
+        modData = { collectibleKey = key } }
+end
+
+players = { [0] = newPlayer(), [1] = newPlayer() }
+players[0]:setUnwanted(SOURCE, true)
+local clip = clipping(SOURCE)
+check("換成本機語言的顯示名", fillContainer(clip), LOCAL)
+check("記號不跟著換：換語言、裝本包前標的都認得到", players[0]:isUnwanted(clip.modData.collectibleKey), true)
+check("記號維持生成時的名稱", clip.modData.collectibleKey, SOURCE)
+check("沒標過的玩家不受影響", next(players[1].modData), nil)
+
+players = { [0] = newPlayer(), [1] = newPlayer() }
+players[1]:setUnwanted(LOCAL, true)
+clip = clipping(SOURCE)
+fillContainer(clip)
+check("舊版標在本機語言名稱底下的，補記到物品的記號上", players[1]:isUnwanted(clip.modData.collectibleKey), true)
+check("只補標過的那位玩家", next(players[0].modData), nil)
+check("舊標記留著（同世界可能還有記號就是這個名稱的剪報）", players[1]:isUnwanted(LOCAL), true)
+players[1]:setUnwanted(clip.modData.collectibleKey, false)
+fillContainer(clip)
+check("取消之後再掃描不會又標回來", players[1]:isUnwanted(clip.modData.collectibleKey), false)
+
+players = { [0] = newPlayer() }
+players[0]:setUnwanted(LOCAL, true)
+clip = clipping(SOURCE)
+clip.name = LOCAL
+fillContainer(clip)
+check("名稱早就是本機語言也會補記", players[0]:isUnwanted(clip.modData.collectibleKey), true)
+check("名稱早就是本機語言不重設", clip.sets, nil)
+clip = clipping(nil)
+check("沒有記號的剪報照樣換名稱", fillContainer(clip), LOCAL)
+check("沒有記號的不補一個", clip.modData.collectibleKey, nil)
 
 print(string.format("passed=%d failed=%d", passed, failed))
 os.exit(failed == 0 and 0 or 1)
