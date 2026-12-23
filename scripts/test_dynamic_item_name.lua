@@ -27,7 +27,7 @@ local FAKE = {
     IGUI_Photo_theZocalo = "憲法廣場",
     IGUI_ScratchingTicketNameWinner = "%1$s (贏家 %2$s)",
     IGUI_ScratchingTicketNameLoser = "%1$s (輸家)",
-    IGUI_Fish_Small = "小", IGUI_Fish_Medium = "中", IGUI_Fish_Big = "大",
+    IGUI_Fish_Small = "小", IGUI_Fish_Medium = "中", IGUI_Fish_Big = "大", IGUI_Fish_Legendary = "傳奇",
     UI_Chum_Blank = "散餌基底",
     -- IGUI_Newspaper_Name 故意缺席：驗證「查無翻譯」也要 memoize
 }
@@ -85,7 +85,7 @@ local function makeItem(def)
         -- deco＝getName() 加的狀態字（Food.java 的「新鮮, 生」、InventoryItem.java 的「已損壞」）
         getName = function() return def.deco and def.name .. " (" .. def.deco .. ")" or def.name end,
         isCustomName = function() return def.custom == true end,
-        setName = function(_, newName) def.name = newName end,
+        setName = function(_, newName) def.name, def.sets = newName, (def.sets or 0) + 1 end,
         getModData = function() return def.modData or {} end,
         getScriptItem = function()
             return { getDisplayName = function() return def.display end }
@@ -98,7 +98,9 @@ local passed, failed = 0, 0
 local function check(label, def, expected)
     local item = makeItem(def)
     fixItemName(item)
-    if def.name == expected then
+    local sets = def.sets
+    fixItemName(item) -- 第二次掃描不准再改名
+    if def.name == expected and def.sets == sets and (sets or 0) <= 1 then
         passed = passed + 1
     else
         failed = failed + 1
@@ -188,6 +190,10 @@ check("英文魚名（小數長度）→ 中文",
     { fullType = BASS, name = "Medium Largemouth Bass - 26.5cm", display = "大口黑鱸" }, "中 大口黑鱸 - 26.5cm")
 check("簡中魚名 → 繁中",
     { fullType = BASS, name = "大 大口黑鲈 - 26cm", display = "大口黑鱸", deco = "新鮮, 生" }, "大 大口黑鱸 - 26cm")
+check("英文傳奇魚 → 繁中",
+    { fullType = BASS, name = "Legendary Largemouth Bass - 60cm", display = "大口黑鱸", deco = "新鮮, 生" }, "傳奇 大口黑鱸 - 60cm")
+check("簡中傳奇魚 → 繁中",
+    { fullType = BASS, name = "传奇 大口黑鲈 - 60cm", display = "大口黑鱸", deco = "新鮮, 生" }, "傳奇 大口黑鱸 - 60cm")
 check("已是本機語言的魚名不動",
     { fullType = BASS, name = "大 大口黑鱸 - 26cm", display = "大口黑鱸", deco = "新鮮, 生" }, "大 大口黑鱸 - 26cm")
 check("別種魚的名稱不動",
@@ -204,7 +210,11 @@ check("狀態字不寫回名稱（破舊的名片）",
     "名片: John Smith (醫生)")
 
 -- 英文玩家：被寫成中文的魚名改得回英文
-FAKE.IGUI_Fish_Small, FAKE.IGUI_Fish_Medium, FAKE.IGUI_Fish_Big = "Small", "Medium", "Big"
+FAKE.IGUI_Fish_Small, FAKE.IGUI_Fish_Medium, FAKE.IGUI_Fish_Big, FAKE.IGUI_Fish_Legendary = "Small", "Medium", "Big", "Legendary"
+for _, name in ipairs({ "傳奇 大口黑鱸 - 60cm", "传奇 大口黑鲈 - 60cm" }) do
+    check("中文傳奇魚 → 英文（英文玩家）：" .. name,
+        { fullType = BASS, name = name, display = "Largemouth Bass", deco = "Fresh, Uncooked" }, "Legendary Largemouth Bass - 60cm")
+end
 FAKE.UI_Chum_Blank = "Chum Base"
 for _, name in ipairs({ "大 大口黑鱸 - 26cm", "大 大口黑鲈 - 26cm" }) do
     check("中文魚名 → 英文（英文玩家）：" .. name,

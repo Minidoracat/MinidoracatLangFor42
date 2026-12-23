@@ -15,7 +15,9 @@ local crate = { cls = "IsoObject" }
 
 function syncItemFields(player, item)
     assert(player == me, "同步的對象必須是拿著物品的本機玩家")
+    -- 封包在呼叫當下就把標記寫進去（SyncItemFieldsPacket.java:134），所以記的是當下的值
     sent[#sent + 1] = "SyncItemFields:" .. item.id
+    item.sentFavorite, item.sentNoRecipes = item.favorite, item.modData.itemNoRecipes
 end
 
 local function makeItem(id, cls, holder, custom)
@@ -94,10 +96,11 @@ local menu = ISInventoryPaneContextMenu
 for _, value in ipairs({ true, false }) do
     menu.onFavorite({ cabbage }, nil, value)
     check("最愛：一般食物不送名稱", packets(), "SyncItemFields:cabbage")
-    check("最愛：標記有設", cabbage.favorite, value)
+    check("最愛：標記有設，送出時就是新值", cabbage.favorite == value and cabbage.sentFavorite == value, true)
     menu.onNoRecipes({ cabbage }, nil, value, me)
     check("禁止製作：一般食物不送名稱", packets(), "SyncItemFields:cabbage")
     check("禁止製作：標記有設", cabbage.modData.itemNoRecipes, value and "Me" or false)
+    check("禁止製作：送出時就是新值", cabbage.sentNoRecipes, value and "Me" or false)
 end
 
 menu.onFavorite({ cabbage, steak, bacon, hammer }, nil, true)

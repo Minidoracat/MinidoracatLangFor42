@@ -1546,11 +1546,12 @@ local EN_FORMATS = {
 -- 「的」寫成 UTF-8 位元組跳脫：直接寫的非 ASCII 字面值會被 Kahlua 截壞（verify_mod 4b）。
 local LEGACY_SNOWGLOBE_FORMATS = { "%1 \231\154\132 %2" } -- "%1 的 %2"
 
--- 魚的大小字首：IGUI key、EN 值、中文值（內建與本包的 CH／CN 同字；fixFish 另外試當前語言值）
+-- 魚的大小字首：IGUI key，接著是 EN 值與中文值（內建與本包同字；fixFish 另外試當前語言值）
 local FISH_SIZES = {
     { "IGUI_Fish_Small", "Small", "\229\176\143" }, -- 小
     { "IGUI_Fish_Medium", "Medium", "\228\184\173" }, -- 中
     { "IGUI_Fish_Big", "Big", "\229\164\167" }, -- 大
+    { "IGUI_Fish_Legendary", "Legendary", "\229\130\179\229\165\135", "\228\188\160\229\165\135" }, -- 傳奇、传奇
 }
 
 -- Fishing.onCreateChum 烘焙的 UI_Chum_Blank（EN、內建 CH、本包 CH、CN；內建與本包的 CN 同字）
@@ -1861,8 +1862,8 @@ local function fixFish(item, currentName)
 
     for _, size in ipairs(FISH_SIZES) do
         local translatedSize = translatedText(size[1])
-        for _, sizeText in ipairs({ size[2], size[3], translatedSize }) do
-            local prefix = sizeText .. " "
+        for i = 2, translatedSize and #size + 1 or 0 do
+            local prefix = (size[i] or translatedSize) .. " "
             if currentName:sub(1, #prefix) == prefix then
                 local rest = currentName:sub(#prefix + 1)
                 local fishPart, lengthPart = rest:match("^(.-)%s*%-%s*(%d+%.?%d*)cm$")
@@ -1873,7 +1874,7 @@ local function fixFish(item, currentName)
                     fishPart = rest:match("^(.-)%s*$")
                     suffix = " "
                 end
-                if translatedSize and isFishName(item, fishPart, baseName) then
+                if isFishName(item, fishPart, baseName) then
                     return translatedSize .. " " .. baseName .. suffix
                 end
             end

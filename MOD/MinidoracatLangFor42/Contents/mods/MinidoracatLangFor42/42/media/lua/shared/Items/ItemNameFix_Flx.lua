@@ -5877,7 +5877,7 @@ end
 
 -- 原版食物的名稱是它自己的某個中文譯名時，換成本機譯名（卡 #528）。只認這件物品自己的譯名，
 -- 所以兩種食物共用同一個譯名也不會改錯；認不出來就不動。
--- 有配料或調味料的菜不碰：組出來的菜名可能剛好等於譯名（義大利麵），名稱歸 EvolvedRecipeName_Flx 管，
+-- 加過配料或調味料的演化食譜成品不碰：組出來的菜名可能剛好等於譯名（義大利麵），名稱歸 EvolvedRecipeName_Flx 管，
 -- 兩邊都改會每輪互蓋。單機不做：單機的 setName 會存檔，而這個污染只在 MP 發生。
 local function restoreZhFoodName(item, fullType, rawName, localName, zhNames)
     local base, newName = rawName, localName
@@ -5888,7 +5888,8 @@ local function restoreZhFoodName(item, fullType, rawName, localName, zhNames)
     if newName == rawName or localName == fullType then return end
     for i = 1, #zhNames do
         if base == zhNames[i] then
-            if isClient() and not item:haveExtraItems() and not item:hasSpices() then
+            if isClient() and instanceof(item, "Food") and not ((item:haveExtraItems() or item:hasSpices())
+                    and EvolvedRecipeNameFlx.isRecipeResult(item)) then
                 item:setName(newName)
             end
             return

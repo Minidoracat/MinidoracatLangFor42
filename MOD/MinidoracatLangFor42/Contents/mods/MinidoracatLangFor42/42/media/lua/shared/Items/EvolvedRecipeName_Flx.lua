@@ -111,6 +111,13 @@ local function getRecipeFor(item)
     return fullType and recipeByResult[fullType] or nil
 end
 
+-- 這種物品是不是演化食譜的成品（同一成品有兩道食譜、分不出來的也算）。
+-- ItemNameFix_Flx 用它判斷有配料的菜名歸誰管；配料會跟著切片，披薩片有配料卻不是成品。
+EvolvedRecipeNameFlx.isRecipeResult = function(item)
+    if not recipeByResult then recipeByResult = buildRecipeIndex() end
+    return recipeByResult[item:getFullType()] ~= nil
+end
+
 EvolvedRecipeNameFlx.rebuildIndex = function()
     recipeByResult = buildRecipeIndex()
     return recipeByResult

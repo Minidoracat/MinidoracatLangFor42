@@ -63,7 +63,8 @@ function getTextOrNull(key)
 end
 
 function instanceof(obj, cls)
-    return type(obj) == "table" and cls == "ItemContainer" and obj.__isContainer == true
+    if type(obj) ~= "table" then return false end
+    return cls == "ItemContainer" and obj.__isContainer == true or cls == "Food" and obj.hasSpices ~= nil
 end
 
 function isServer() return false end
@@ -75,8 +76,24 @@ function getPlayer() return nil end
 local noopEvent = { Add = function() end }
 Events = setmetatable({}, { __index = function() return noopEvent end })
 
--- ============ 載入待測檔案 ============
-dofile("MOD/MinidoracatLangFor42/Contents/mods/MinidoracatLangFor42/42/media/lua/shared/Items/ItemNameFix_Flx.lua")
+-- 演化食譜成品（EvolvedRecipeName_Flx 建索引用）
+local recipeResults = { "Base.PastaPot" }
+function getScriptManager()
+    return { getAllEvolvedRecipesList = function()
+        return {
+            size = function() return #recipeResults end,
+            get = function(_, i) return {
+                getFullResultItem = function() return recipeResults[i + 1] end,
+                getUntranslatedName = function() return "PastaPot" end,
+            } end,
+        }
+    end }
+end
+
+-- ============ 載入待測檔案（字面值照 Kahlua 的行為處理，見 kahlua_load.lua） ============
+local ITEMS = "MOD/MinidoracatLangFor42/Contents/mods/MinidoracatLangFor42/42/media/lua/shared/Items/"
+dofile("scripts/kahlua_load.lua")(ITEMS .. "EvolvedRecipeName_Flx.lua")
+dofile("scripts/kahlua_load.lua")(ITEMS .. "ItemNameFix_Flx.lua")
 
 local fixItemName = ItemNameFixFlx.fixItemName
 assert(type(fixItemName) == "function", "fixItemName 未匯出")
@@ -100,7 +117,8 @@ local function makeItem(def)
         setName = function(_, newName) def.name, def.sets = newName, (def.sets or 0) + 1 end,
         isCustomName = function() return def.custom == true end,
         haveExtraItems = function() return def.extra == true end,
-        hasSpices = function() return def.spices == true end,
+        -- Food.java 才有；InventoryItem 沒有這個方法
+        hasSpices = not def.notFood and function() return def.spices == true end or nil,
         getScriptItem = function()
             if def.noScript then return nil end
             return { getDisplayName = function() return def.display end }
@@ -344,6 +362,10 @@ end
 -- 放滿四類食材的鍋，原版直接取菜名「義大利麵」、不設自訂名旗標；改了會和 EvolvedRecipeName_Flx 每輪互蓋
 check("有配料的菜剛好同名 → 不動",
     { fullType = "Base.PastaPot", name = "義大利麵", display = "蒸煮鍋 (義大利麵)", extra = true }, "義大利麵")
+check("有配料但不是演化食譜成品（披薩片）→ 換回本機語言",
+    { fullType = "Base.Pizza", name = "披萨片", display = "披薩片", extra = true }, "披薩片")
+check("別的 MOD 把原版食物改成非食物 → 不動也不出錯",
+    { fullType = "Base.Cabbage", name = "卷心菜", display = "高麗菜", notFood = true }, "卷心菜")
 check("只有調味料的菜剛好同名 → 不動",
     { fullType = "Base.PastaPot", name = "義大利麵", display = "蒸煮鍋 (義大利麵)", spices = true }, "義大利麵")
 
