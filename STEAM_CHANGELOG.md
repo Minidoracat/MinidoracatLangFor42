@@ -1,28 +1,39 @@
-[h1][B42]Chinese translation For 42 by Minidoracat 如一漢化組 42.23.0-1.35.8[/h1]
-[i]2026-12-23[/i]
+[h1][B42]Chinese translation For 42 by Minidoracat 如一漢化組 42.23.0-1.35.9[/h1]
+[i]2026-12-24[/i]
 
 [b]English summary[/b]
 [list]
-[*] In multiplayer, marking food as a favorite or toggling whether it can be used in crafting no longer saves the food name in your language for everyone on the server.
-[*] Vanilla food that was already saved under a Chinese name now shows in your own language when you open the inventory. Names you gave items yourself stay as they are.
-[*] For food lying on the ground, the "can be used in crafting" mark now only shows on your own screen. Set it again after picking the food up or reconnecting.
-[*] Recipe clippings and plans marked as unwanted stay marked after you change the game language.
-[*] Dishes with four or more kinds of ingredients no longer flip between two names in Catalan and a few other languages.
-[*] Fish caught in multiplayer now show their Chinese names.
+[*] In Traditional Chinese, the car trunk lid is now called 後車廂蓋, matching the rest of the pack, and stray spaces between characters were removed from 40 lines.
+[*] Vans and step vans that only showed the model name now also show the company painted on them: 20 in Simplified Chinese, 5 in Traditional Chinese.
+[*] In Simplified Chinese, goblets are no longer translated as "Holy Grail".
+[*] Stick traps now use one name in both the item list and the crafting menu.
+[*] In Simplified Chinese, .38 Special and .44 Magnum ammo names show the full caliber.
+[*] In Simplified Chinese, the unhappiness moodles now clearly get worse from level to level.
 [/list]
 
 [h3]🔧 Fixed[/h3]
 [list]
-[*] [b]多人遊戲標記食物時，不再把你的語言寫給全伺服器看[/b]：以前在多人伺服器把食物加入最愛，或切換能不能用於製作，那件食物會改成你畫面上的名稱，其他語言的玩家也看到中文，重開伺服器還在。現在一般食物只同步標記，不動名稱。
+[*] [b]車尾的蓋子改叫「後車廂蓋」[/b]：三種規格的「後備箱蓋」是大陸用語，改成翻譯包其他地方用的「後車廂」（只改繁中）。
+[*] [b]繁中字和字之間多出來的空格清掉了[/b]：教學、廣播、錄影帶、選單和沙盒選項裡共 40 句，例如「連 接」「已 滿」「篩 選」。
 [list]
-[*] 屠宰得到的肉，還有玩家自己改過名的菜，拿在身上時照舊會連名稱一起同步。
-[*] 放在地上的食物切換能不能用於製作時，只標記在你自己的畫面上，什麼都不會送給伺服器：撿起來或重新連線後要再標一次。原版遊戲本來就不會記住地上食物的這個標記，只會把名稱寫過去。
+[*] 其中一句錄影帶台詞原本漏譯了前半句，一併補上（簡中同步）。
 [/list]
-[*] [b]已經被寫成別種語言的原版食物，畫面上改回你自己的語言[/b]：多人伺服器裡名稱變成繁中或簡中的原版食物，現在每個玩家打開物品欄時都會看到自己的語言，英文玩家也看得到英文。只改畫面，不動伺服器存檔；玩家自己取的名稱不會被改。
-[*] [b]食譜剪報、圖紙標「不想要」之後，換語言也認得到[/b]：以前換遊戲語言，或裝翻譯包之前就標過的，會變回沒標。現在翻譯包只換顯示的名稱，不再動用來記住標記的資料。
+[*] [b]貨車、廂型車的名稱補上公司名或用途[/b]：簡中 20 款、繁中 5 款原本只寫車型，現在看名稱就分得出是哪家公司的車。
 [list]
-[*] 用舊版翻譯包標過的，更新後第一次看到那張剪報或圖紙時會自動接上，不用重標。如果更新前就換了語言，切回當時的語言看過一次就會接上。
+[*] 簡中另有 7 款譯得不準的一起改正，例如「海军陆战队」其實是海鮮業者 Marine Bites，「罗斯伍德工业」其實是木工行。
 [/list]
-[*] [b]加泰隆尼亞語等語言的義大利麵鍋不再一直換名字[/b]：加了四類以上食材的料理，名稱剛好和鍋子的英文名相同時，會在兩個名稱之間來回跳，現在固定顯示菜名。繁中、簡中、英文本來就沒有這個問題。
-[*] [b]多人遊戲釣到的魚改顯示中文名[/b]：以前會一直顯示「Big Largemouth Bass - 26cm」這種英文名，這個修正其實早就寫了，但一直沒有生效。
+[*] [b]簡中的「圣杯」改成「高脚杯」[/b]：英文 Goblet 是喝酒用的高腳杯；木、銀、金三種和製作配方一起改，和繁中一致。
+[*] [b]用木棒做的陷阱統一叫「木棍陷阱」[/b]：物品和配方原本混用「樹枝陷阱」「尖刺陷阱」（簡中同步）。
+[*] [b]簡中子彈名稱寫出口徑全名[/b]：.38 改成 .38 Special、.44 改成 .44马格南，盒裝、箱裝和開盒配方一起改，不會再和其他彈藥搞混。
+[*] [b]簡中角色狀態改得更準[/b]：「不開心」的四級以前後三級看不出輕重，現在是「想哭」「痛苦不堪」「绝望」；「中伤」改成「受伤」。
+[list]
+[*] 除錯面板的「中毒」改成「酒醉」，那一項量的是酒精。
+[/list]
+[*] [b]特質說明補齊[/b]：草藥師的說明，繁中補上「辨識有毒的植物」，簡中補上「製作藥物」；文盲、閱讀緩慢、麻木的說明照現行英文重寫。
+[*] [b]其他用字[/b]：
+[list]
+[*] 「土質炸彈」「管狀炸彈」改成「土製炸彈」，舊的濾芯配方改成「重新填充濾芯」（簡中同步）；「剎車盤」改成「煞車盤」。
+[*] 雨披的穿戴分類原本寫「斗篷」「連帽外套」，改成「雨披」「連帽雨披」（簡中同步）。
+[*] 沙盒的發電機供電範圍，繁中刪掉重複的「（格數）」，簡中補上單位；木炭桶說明刪掉英文沒有的「用打火機」。
+[/list]
 [/list]
