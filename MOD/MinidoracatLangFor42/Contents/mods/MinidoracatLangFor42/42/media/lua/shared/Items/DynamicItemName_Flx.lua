@@ -1546,16 +1546,20 @@ local EN_FORMATS = {
 -- 「的」寫成 UTF-8 位元組跳脫：直接寫的非 ASCII 字面值會被 Kahlua 截壞（verify_mod 4b）。
 local LEGACY_SNOWGLOBE_FORMATS = { "%1 \231\154\132 %2" } -- "%1 的 %2"
 
--- 魚的大小字首（EN 值 → IGUI key；fixFish 會同時嘗試當前語言值）
-local FISH_SIZE_EN_TO_KEY = {
-    ["Small"] = "IGUI_Fish_Small",
-    ["Medium"] = "IGUI_Fish_Medium",
-    ["Big"] = "IGUI_Fish_Big",
+-- 魚的大小字首：IGUI key、EN 值、中文值（內建與本包的 CH／CN 同字；fixFish 另外試當前語言值）
+local FISH_SIZES = {
+    { "IGUI_Fish_Small", "Small", "\229\176\143" }, -- 小
+    { "IGUI_Fish_Medium", "Medium", "\228\184\173" }, -- 中
+    { "IGUI_Fish_Big", "Big", "\229\164\167" }, -- 大
 }
-local FISH_SIZE_KEYS = { "IGUI_Fish_Small", "IGUI_Fish_Medium", "IGUI_Fish_Big" }
 
--- Fishing.onCreateChum 烘焙的 EN 值（vanilla EN/UI.json UI_Chum_Blank）
-local CHUM_EN_NAME = "Chum Base"
+-- Fishing.onCreateChum 烘焙的 UI_Chum_Blank（EN、內建 CH、本包 CH、CN；內建與本包的 CN 同字）
+local CHUM_SOURCE_NAMES = {
+    ["Chum Base"] = true,
+    ["\233\173\154\233\164\140\229\159\186\229\186\149"] = true, -- 魚餌基底
+    ["\230\149\163\233\164\140\229\159\186\229\186\149"] = true, -- 散餌基底
+    ["\233\165\181\230\137\152"] = true, -- 饵托
+}
 
 -- ============================================================
 -- 共用工具
@@ -1838,21 +1842,26 @@ local function fixScratchedTicket(item, currentName)
     return getText("IGUI_ScratchingTicketNameLoser", baseName)
 end
 
+-- 是不是這種魚自己的名稱（英文、當前語言，或 ItemNameFix_Flx 收的中文譯名）
+local function isFishName(item, name, baseName)
+    if name == baseName or name == getEnglishItemName(item) then return true end
+    -- 執行時才取：ItemNameFix_Flx 比本檔晚載入
+    local zhNames = ItemNameFixFlx and ItemNameFixFlx.FOOD_ZH_NAMES[item:getFullType()]
+    for i = 1, zhNames and #zhNames or 0 do
+        if name == zhNames[i] then return true end
+    end
+    return false
+end
+
 -- 魚："{大小} {魚名} " 或 "{大小} {魚名} - Ncm"
 local function fixFish(item, currentName)
+    if item:isCustomName() then return nil end
     local baseName = getBaseDisplayName(item)
-    local enName = getEnglishItemName(item)
     if not baseName then return nil end
 
-    for _, sizeKey in ipairs(FISH_SIZE_KEYS) do
-        local sizeTexts = {}
-        for enSize, key in pairs(FISH_SIZE_EN_TO_KEY) do
-            if key == sizeKey then sizeTexts[#sizeTexts + 1] = enSize end
-        end
-        local currentSize = translatedText(sizeKey)
-        if currentSize then sizeTexts[#sizeTexts + 1] = currentSize end
-
-        for _, sizeText in ipairs(sizeTexts) do
+    for _, size in ipairs(FISH_SIZES) do
+        local translatedSize = translatedText(size[1])
+        for _, sizeText in ipairs({ size[2], size[3], translatedSize }) do
             local prefix = sizeText .. " "
             if currentName:sub(1, #prefix) == prefix then
                 local rest = currentName:sub(#prefix + 1)
@@ -1864,11 +1873,8 @@ local function fixFish(item, currentName)
                     fishPart = rest:match("^(.-)%s*$")
                     suffix = " "
                 end
-                if fishPart == enName or fishPart == baseName then
-                    local translatedSize = translatedText(sizeKey)
-                    if translatedSize then
-                        return translatedSize .. " " .. baseName .. suffix
-                    end
+                if translatedSize and isFishName(item, fishPart, baseName) then
+                    return translatedSize .. " " .. baseName .. suffix
                 end
             end
         end
@@ -1876,11 +1882,10 @@ local function fixFish(item, currentName)
     return nil
 end
 
--- 魚餌底料：名稱整串為 UI_Chum_Blank
-local function fixChum(_item, currentName)
-    if currentName ~= CHUM_EN_NAME then return nil end
-    local translatedChum = translatedText("UI_Chum_Blank")
-    return translatedChum
+-- 魚餌底料：名稱整串為 UI_Chum_Blank。加滿三種餌料後玩家可以改名，改過的不碰
+local function fixChum(item, currentName)
+    if not CHUM_SOURCE_NAMES[currentName] or item:isCustomName() then return nil end
+    return translatedText("UI_Chum_Blank")
 end
 
 -- 文獻通用修復：依 literatureTitle 形態重建（書籍/漫畫/雜誌/新報紙/傳單/型錄/手冊）
@@ -1958,7 +1963,9 @@ end
 -- ============================================================
 
 local function computeFixedName(item)
-    local currentName = item:getName()
+    -- 比對與寫回都用 getDisplayName()（＝this.name）：getName() 會加「新鮮、生、已損壞」等狀態字，
+    -- 魚因此從來沒比中過，別的類型則會把狀態字一起寫回名稱（同 ItemNameFix_Flx 的 rawName）。
+    local currentName = item:getDisplayName()
     if not currentName or currentName == "" then return nil end
 
     local fullType = item:getFullType()
@@ -1988,9 +1995,7 @@ DynamicItemNameFlx.computeFixedName = computeFixedName
 local function fixItemName(item)
     if not item then return 0 end
     local ok, newName = pcall(computeFixedName, item)
-    if not ok or not newName or newName == "" then return 0 end
-    local currentName = item:getName()
-    if not currentName or newName == currentName then return 0 end
+    if not ok or not newName or newName == "" or newName == item:getDisplayName() then return 0 end
     item:setName(newName)
     return 1
 end

@@ -6,7 +6,8 @@
 -- 於是 client 的 this.name（＝getDisplayName()）是英文，但 script item 的
 -- displayName（＝getScriptItem():getDisplayName()）仍是本機中文譯名。
 --
--- 另含 A32（mod 物品 fullType fallback）與 A33（屠宰品質後綴）兩分支的把關。
+-- 另含 A32（mod 物品 fullType fallback）與 A33（屠宰品質後綴）兩分支，
+-- 以及 MP 食物被寫成別種中文譯名（卡 #528）的把關。
 --
 -- 修復前的三個死因（本測試逐條把關）：
 --   (a) 寫入來源誤用 item:getDisplayName()（＝this.name，就是要被取代的英文本身）
@@ -66,7 +67,8 @@ function instanceof(obj, cls)
 end
 
 function isServer() return false end
-function isClient() return true end
+local mpClient = true
+function isClient() return mpClient end
 function getSpecificPlayer() return nil end
 function getPlayer() return nil end
 
@@ -95,8 +97,10 @@ local function makeItem(def)
             if def.deco then return def.name .. " (" .. def.deco .. ")" end
             return def.name
         end,
-        setName = function(_, newName) def.name = newName end,
+        setName = function(_, newName) def.name, def.sets = newName, (def.sets or 0) + 1 end,
         isCustomName = function() return def.custom == true end,
+        haveExtraItems = function() return def.extra == true end,
+        hasSpices = function() return def.spices == true end,
         getScriptItem = function()
             if def.noScript then return nil end
             return { getDisplayName = function() return def.display end }
@@ -315,5 +319,71 @@ else
     print("FAIL mod fullType 形三次套用不冪等\n  got: " .. idem4.name)
 end
 
-print(string.format("passed=%d failed=%d", passed, failed))
+-- ============ MP 食物的中文譯名（卡 #528） ============
+-- 食物名會被別的玩家或中文伺服器寫成中文存檔；每個人的畫面都要換回自己的語言。
+
+check("內建簡中食物名 → 繁中",
+    { fullType = "Base.Cabbage", name = "卷心菜", display = "高麗菜", deco = "新鮮" }, "高麗菜")
+check("野採食物：簡中 → 繁中，野生字尾保留",
+    { fullType = "Base.Cabbage", name = "卷心菜 (野生)", display = "高麗菜" }, "高麗菜 (野生)")
+check("沒有英文原名的食物也認得",
+    { fullType = "Base.HotDrinkMetal", name = "饮料", display = "飲料" }, "飲料")
+check("玩家自訂名剛好等於譯名 → 不動",
+    { fullType = "Base.Cabbage", name = "卷心菜", display = "高麗菜", custom = true }, "卷心菜")
+check("不是這件物品的譯名 → 不動",
+    { fullType = "Base.Cabbage", name = "培根", display = "高麗菜" }, "培根")
+check("像譯名但不完全一樣 → 不動",
+    { fullType = "Base.Cabbage", name = "卷心菜湯", display = "高麗菜" }, "卷心菜湯")
+check("本機沒有譯名（顯示名＝物品全名）→ 不動",
+    { fullType = "Base.Cabbage", name = "卷心菜", display = "Base.Cabbage" }, "卷心菜")
+
+-- 三種食物的內建繁中都叫「義大利麵」：各自回到自己的譯名
+for fullType, display in pairs({ ["Base.PastaPot"] = "蒸煮鍋 (義大利麵)", ["Base.PastaPan"] = "平底煮鍋 (義大利麵)", ["Base.Pasta"] = "義大利麵" }) do
+    check("共用譯名各回各的：" .. fullType, { fullType = fullType, name = "義大利麵", display = display }, display)
+end
+-- 放滿四類食材的鍋，原版直接取菜名「義大利麵」、不設自訂名旗標；改了會和 EvolvedRecipeName_Flx 每輪互蓋
+check("有配料的菜剛好同名 → 不動",
+    { fullType = "Base.PastaPot", name = "義大利麵", display = "蒸煮鍋 (義大利麵)", extra = true }, "義大利麵")
+check("只有調味料的菜剛好同名 → 不動",
+    { fullType = "Base.PastaPot", name = "義大利麵", display = "蒸煮鍋 (義大利麵)", spices = true }, "義大利麵")
+
+mpClient = false
+check("單機不換中文譯名（setName 會進存檔）",
+    { fullType = "Base.Cabbage", name = "卷心菜", display = "高麗菜" }, "卷心菜")
+mpClient = true
+
+for _, name in ipairs({ "高麗菜", "高麗菜 (野生)" }) do
+    local def = { fullType = "Base.Cabbage", name = name, display = "高麗菜", deco = "新鮮" }
+    check("名稱已正確 → 維持", def, name)
+    if def.sets then failed = failed + 1; print("FAIL 名稱已正確還重設：" .. name) end
+end
+
+-- 每種原版食物的每個譯名，在其他語言玩家的畫面上都換得回來，而且第二次掃描不再改
+local pairsChecked = 0
+FAKE.UI_foraging_WildFood = "Wild"
+for fullType, names in pairs(ItemNameFixFlx.FOOD_ZH_NAMES) do
+    local targets = { ItemNameFixFlx.EN_NAME[fullType] }
+    for _, name in ipairs(names) do targets[#targets + 1] = name end
+    for _, name in ipairs(names) do
+        for _, target in ipairs(targets) do
+            for suffix, wild in pairs({ [""] = "", [" (野生)"] = " (Wild)" }) do
+                local def = { fullType = fullType, name = name .. suffix, display = target }
+                local item = makeItem(def)
+                fixItemName(item)
+                local sets = def.sets
+                fixItemName(item)
+                pairsChecked = pairsChecked + 1
+                if def.name ~= target .. wild or def.sets ~= sets then
+                    failed = failed + 1
+                    print(string.format("FAIL %s「%s」→「%s」 got: %s", fullType, name .. suffix, target .. wild, def.name))
+                end
+            end
+        end
+    end
+end
+FAKE.UI_foraging_WildFood = "野生"
+assert(pairsChecked > 3000, "食物中文譯名表太小：" .. pairsChecked)
+passed = passed + 1
+
+print(string.format("passed=%d failed=%d（食物譯名互換 %d 組）", passed, failed, pairsChecked))
 os.exit(failed == 0 and 0 or 1)

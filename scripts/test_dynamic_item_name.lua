@@ -13,6 +13,7 @@
 --       修後由官方格式化結果換回 %N，分支復活。
 --   (c) 反查表與舊格式含非 ASCII（地名 the Zócalo、CN 舊格式 "%1 的 %2"）。以前直接
 --       寫在字面值裡，Kahlua 截成低位 byte 後永遠比不中；以 kahlua_load 載入才重現得出來。
+--   (d) 比對基準用 getName()：食物的 getName() 恆帶「(新鮮, 生)」，魚名從沒修到過（卡 #528）。
 
 -- ============ PZ global stubs（模擬 CH client） ============
 -- 翻譯值比照 Translator 載入期 %N→%N$s 改寫後的運行期形態
@@ -26,6 +27,8 @@ local FAKE = {
     IGUI_Photo_theZocalo = "憲法廣場",
     IGUI_ScratchingTicketNameWinner = "%1$s (贏家 %2$s)",
     IGUI_ScratchingTicketNameLoser = "%1$s (輸家)",
+    IGUI_Fish_Small = "小", IGUI_Fish_Medium = "中", IGUI_Fish_Big = "大",
+    UI_Chum_Blank = "散餌基底",
     -- IGUI_Newspaper_Name 故意缺席：驗證「查無翻譯」也要 memoize
 }
 
@@ -78,7 +81,10 @@ assert(DynamicItemNameFlx.MAPS.EN_ITEM_NAMES["Base.DogTag_Pet"] == "Dog Tag", "A
 local function makeItem(def)
     return {
         getFullType = function() return def.fullType end,
-        getName = function() return def.name end,
+        getDisplayName = function() return def.name end,
+        -- deco＝getName() 加的狀態字（Food.java 的「新鮮, 生」、InventoryItem.java 的「已損壞」）
+        getName = function() return def.deco and def.name .. " (" .. def.deco .. ")" or def.name end,
+        isCustomName = function() return def.custom == true end,
         setName = function(_, newName) def.name = newName end,
         getModData = function() return def.modData or {} end,
         getScriptItem = function()
@@ -168,6 +174,43 @@ check("未刮票不重組（無 modData.scratched）",
 check("世界生成中獎票（_Winner 型別，EN 烘焙）→ 中文",
     { fullType = "Base.ScratchTicket_Winner", name = "Scratch Ticket - Winner $2", display = "刮刮樂 (中獎)" },
     "刮刮樂 (中獎) (贏家 $2)")
+
+-- ============ (d) 魚與魚餌底料 ============
+-- 中文譯名表在 ItemNameFix_Flx（同遊戲：比 DynamicItemName_Flx 晚載入）
+dofile("scripts/kahlua_load.lua")("MOD/MinidoracatLangFor42/Contents/mods/MinidoracatLangFor42/42/media/lua/shared/Items/ItemNameFix_Flx.lua")
+
+local BASS = "Base.LargemouthBass"
+check("英文魚名（有長度，帶新鮮、生）→ 中文",
+    { fullType = BASS, name = "Big Largemouth Bass - 26cm", display = "大口黑鱸", deco = "新鮮, 生" }, "大 大口黑鱸 - 26cm")
+check("英文魚名（無長度，原版結尾有一個空格）→ 中文",
+    { fullType = BASS, name = "Small Largemouth Bass ", display = "大口黑鱸", deco = "新鮮, 生" }, "小 大口黑鱸 ")
+check("英文魚名（小數長度）→ 中文",
+    { fullType = BASS, name = "Medium Largemouth Bass - 26.5cm", display = "大口黑鱸" }, "中 大口黑鱸 - 26.5cm")
+check("簡中魚名 → 繁中",
+    { fullType = BASS, name = "大 大口黑鲈 - 26cm", display = "大口黑鱸", deco = "新鮮, 生" }, "大 大口黑鱸 - 26cm")
+check("已是本機語言的魚名不動",
+    { fullType = BASS, name = "大 大口黑鱸 - 26cm", display = "大口黑鱸", deco = "新鮮, 生" }, "大 大口黑鱸 - 26cm")
+check("別種魚的名稱不動",
+    { fullType = BASS, name = "Big Walleye - 26cm", display = "大口黑鱸" }, "Big Walleye - 26cm")
+check("帶自訂名旗標的魚不動",
+    { fullType = BASS, name = "Big Largemouth Bass - 26cm", display = "大口黑鱸", custom = true }, "Big Largemouth Bass - 26cm")
+check("英文魚餌底料 → 中文", { fullType = "Base.Chum", name = "Chum Base", display = "散餌" }, "散餌基底")
+check("內建繁中魚餌底料 → 本包繁中", { fullType = "Base.Chum", name = "魚餌基底", display = "散餌" }, "散餌基底")
+check("簡中魚餌底料 → 繁中", { fullType = "Base.Chum", name = "饵托", display = "散餌" }, "散餌基底")
+check("玩家改過名的魚餌不動",
+    { fullType = "Base.Chum", name = "Chum Base", display = "散餌", custom = true }, "Chum Base")
+check("狀態字不寫回名稱（破舊的名片）",
+    { fullType = "Base.BusinessCard", name = "Business Card: John Smith (Doctor)", display = "名片", deco = "破舊" },
+    "名片: John Smith (醫生)")
+
+-- 英文玩家：被寫成中文的魚名改得回英文
+FAKE.IGUI_Fish_Small, FAKE.IGUI_Fish_Medium, FAKE.IGUI_Fish_Big = "Small", "Medium", "Big"
+FAKE.UI_Chum_Blank = "Chum Base"
+for _, name in ipairs({ "大 大口黑鱸 - 26cm", "大 大口黑鲈 - 26cm" }) do
+    check("中文魚名 → 英文（英文玩家）：" .. name,
+        { fullType = BASS, name = name, display = "Largemouth Bass", deco = "Fresh, Uncooked" }, "Big Largemouth Bass - 26cm")
+end
+check("中文魚餌底料 → 英文（英文玩家）", { fullType = "Base.Chum", name = "散餌基底", display = "Chum" }, "Chum Base")
 
 -- 冪等性：已修好的名字重掃不得疊加。直呼 computeFixedName 繞過 fixItemName 的
 -- pcall——快取層若拋錯要顯性炸出來，不得被吞成「名字沒變」的假綠

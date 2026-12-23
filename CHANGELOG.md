@@ -4,6 +4,18 @@
 
 格式基於 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號遵循 `{PZ版本}-{Mod主版本}.{次版本}.{修訂}` 格式。
 
+## [Unreleased]
+
+### Fixed
+
+- **多人遊戲標記食物時，不再把你的語言寫給全伺服器看**：以前在多人伺服器把食物加入最愛，或切換能不能用於製作，那件食物會改成你畫面上的名稱，其他語言的玩家也看到中文，重開伺服器還在。現在一般食物只同步標記，不動名稱。
+  - 屠宰得到的肉，還有玩家自己改過名的菜，照舊會連名稱一起同步；放在地上的食物也一樣。
+  > 技術要點：官方 `setFavorite(fav, true)`／`setNoRecipes` 對食物另送一個 `ItemStats`，無條件帶 `getDisplayName()`（`Food.java:2236-2255`、`ItemStatsPacket.java:211-213`）。新增 `client/ISUI/FoodMarkSync_Flx.lua`，`OnGameStart` 起包 `ISInventoryPaneContextMenu.onFavorite`／`onNoRecipes`：本機玩家身上、沒有自訂名旗標的食物改成設本機欄位後叫全域 `syncItemFields`，只送 `SyncItemFields`（登記簿 A34，卡 #528）。
+- **已經被寫成別種語言的原版食物，畫面上改回你自己的語言**：多人伺服器裡名稱變成繁中或簡中的原版食物，現在每個玩家打開物品欄時都會看到自己的語言，英文玩家也看得到英文。只改畫面，不動伺服器存檔；玩家自己取的名稱不會被改。
+  > 技術要點：`ItemNameFix_Flx` 新增 `ItemNameFixFlx.FOOD_ZH_NAMES`（`gen-item-name-map` 產，原版 722 種食物的內建與本包 CH／CN 譯名），只在多人、名稱等於該物品自己的某個譯名時才換；有配料或調味料的菜由 `EvolvedRecipeName_Flx` 處理。MOD 食物、本包以前用過的舊譯名不在內。
+- **多人遊戲釣到的魚改顯示中文名**：以前會一直顯示「Big Largemouth Bass - 26cm」這種英文名，這個修正其實早就寫了，但一直沒有生效。
+  > 技術要點：`DynamicItemName_Flx` 拿帶「(新鮮, 生)」的 `getName()` 做精確比對，永遠不中；改用 `getDisplayName()`。`AnimalProductName_Flx` 的肉品同樣改掉，不再每次掃描都重設一次名稱。
+
 ## [42.23.0-1.35.7] - 2026-12-21
 
 ### Fixed

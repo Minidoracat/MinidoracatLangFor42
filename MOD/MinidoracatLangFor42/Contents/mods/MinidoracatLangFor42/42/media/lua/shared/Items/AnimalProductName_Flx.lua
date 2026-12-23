@@ -130,7 +130,7 @@ local function buildTranslatedMeatName(item)
     local baseNameKey = MEAT_BASE_NAME_KEYS[item:getFullType()]
     if not baseNameKey then return nil end
 
-    local qualityKey = findMeatQualityKey(item:getName())
+    local qualityKey = findMeatQualityKey(item:getDisplayName())
     if not qualityKey then return nil end
 
     local baseName = translatedText(baseNameKey)
@@ -231,8 +231,8 @@ local function fixAnimalProductName(item)
     if not item then return 0 end
 
     local newName = buildTranslatedAnimalCorpseName(item) or buildTranslatedMeatName(item)
-    local currentName = item:getName()
-    if not newName or not currentName or newName == currentName then return 0 end
+    -- 比 getDisplayName()（＝this.name）：getName() 帶「新鮮、生」，永遠不相等、每次掃描都重設一次
+    if not newName or newName == item:getDisplayName() then return 0 end
 
     setTranslatedName(item, newName)
     return 1

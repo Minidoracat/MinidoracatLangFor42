@@ -64,8 +64,10 @@ __classmetatables = {
 local function makeItem(def)
     return {
         getFullType = function() return def.fullType end,
-        getName = function() return def.name end,
-        setName = function(_, name) def.name = name end,
+        getDisplayName = function() return def.name end,
+        -- deco＝Food.getName() 加的狀態字
+        getName = function() return def.deco and def.name .. " (" .. def.deco .. ")" or def.name end,
+        setName = function(_, name) def.name, def.sets = name, (def.sets or 0) + 1 end,
         setCustomName = function() end,
         getModData = function() return {} end,
         getDeadBodyObject = function() return nil end,
@@ -113,6 +115,12 @@ check("玩家自訂名不動", corpseName("小花", "hen", "leghorn"), "小花")
 
 check("CH 肉品品質", fillContainer({ fullType = "Base.Beef", name = "牛肉 (上等肉塊)" }), "Beef (Prime Cut)")
 check("CN 肉品品質", fillContainer({ fullType = "Base.Beef", name = "牛肉 (劣质肉块)" }), "Beef (Poor Cut)")
+
+check("帶狀態字的肉品照樣認得", fillContainer({ fullType = "Base.Beef", name = "牛肉 (上等肉塊)", deco = "新鮮, 生" }), "Beef (Prime Cut)")
+-- 名稱早就對了還重設，是比對用到 getName() 的狀態字（卡 #528）
+local rightMeat = { fullType = "Base.Beef", name = "Beef (Prime Cut)", deco = "Fresh, Uncooked" }
+fillContainer(rightMeat)
+check("名稱已正確的肉品不重設", rightMeat.sets, nil)
 
 -- ============ RecipeLiterature：食譜剪報的 learnedRecipes 存生成端語言的配方名 ============
 handlers = {}

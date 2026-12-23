@@ -20,7 +20,7 @@ PZ 翻譯同步工具
   ch-lint         - 術語引擎巡檢 CH 語料（select/lint 詞提示）
   import-new      - 官方 CH 底稿＋術語引擎產出新鍵提案（人工簽核用）
   gen-vehicle-map - 從 vanilla EN IG_UI.json 生成 VehicleKey_Flx 反查表
-  gen-item-name-map - 從 vanilla EN ItemName.json 生成 ItemNameFix_Flx 反查表
+  gen-item-name-map - 從 vanilla EN ItemName.json（食物另含內建與本包 CH／CN）生成 ItemNameFix_Flx 反查表
   gen-radio-map   - 從 vanilla RadioData.xml 生成 RadioData_Flx 廣告台詞樣式表（RD key → 顏色、效果碼）
   gen-media-map   - 從 vanilla recorded_media.lua + EN Recorded_Media.json 生成 RecordedMediaName_Flx 反查表
 """
@@ -1269,8 +1269,25 @@ ITEM_GEN_BLOCK_START = "-- <AUTO-GEN:ITEM_NAME_MAP START>"
 ITEM_GEN_BLOCK_END = "-- <AUTO-GEN:ITEM_NAME_MAP END>"
 
 
+def _vanilla_food_types(pz_path: Path) -> list[str]:
+    """原版腳本裡 ItemType = base:food 的物品 fullType"""
+    food_types = []
+    for script in sorted((pz_path / "media" / "scripts").rglob("*.txt")):
+        module = "Base"
+        name = None
+        for line in script.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+            if m := re.match(r"\s*module\s+(\w+)", line):
+                module = m[1]
+            elif m := re.match(r"\s*item\s+(\w+)\s*$", line):
+                name = m[1]
+            elif name and re.match(r"\s*ItemType\s*=\s*base:food\s*,", line):
+                food_types.append(f"{module}.{name}")
+                name = None
+    return food_types
+
+
 def cmd_gen_item_name_map(pz_path: Path | None = None):
-    """從 vanilla EN ItemName.json 生成 fullType → 英文 DisplayName 反查表"""
+    """從 vanilla EN ItemName.json 生成 fullType → 英文 DisplayName 反查表，另產原版食物的中文譯名表"""
     pz_path = pz_path or VANILLA_PZ_DEFAULT
     en_file = pz_path / "media" / "lua" / "shared" / "Translate" / "EN" / "ItemName.json"
     ui_file = pz_path / "media" / "lua" / "shared" / "Translate" / "EN" / "UI.json"
@@ -1340,6 +1357,22 @@ def cmd_gen_item_name_map(pz_path: Path | None = None):
         (key, value) for key, value in en_data.items()
         if value and "." in key  # fullType 形如 Base.Bacon
     )
+
+    # 食物的中文譯名（A20）：MP 的食物名會被別的玩家或中文伺服器寫成中文存檔，要認得才改得回玩家自己的語言。
+    # 遊戲內建與本包的 CH／CN 都收：伺服器讀不到 MOD 譯文，寫的是內建的那份。
+    zh_dirs = [en_file.parent.parent / "CH", en_file.parent.parent / "CN", MOD_CH, MOD_CN]
+    zh_data = [read_translation(d / "ItemName.json") for d in zh_dirs]
+    wild_zh = {read_translation(d / "UI.json").get("UI_foraging_WildFood") for d in zh_dirs}
+    if len(wild_zh) != 1 or None in wild_zh:
+        print(f"❌ CH／CN 的 UI_foraging_WildFood 不再是同一個字（{wild_zh}），ItemNameFix 的野採字尾要改成多個，中止")
+        sys.exit(1)
+    food_zh_names: dict[str, list[str]] = {}
+    for full_type in sorted(_vanilla_food_types(pz_path)):
+        names = dict.fromkeys(data.get(full_type) for data in zh_data)
+        food_zh_names[full_type] = [n for n in names if n and n not in (en_data.get(full_type), full_type)]
+    if len(food_zh_names) < 500 or not all(food_zh_names.values()):
+        print(f"❌ 原版食物只解析到 {len(food_zh_names)} 種或有食物沒有中文譯名，腳本格式可能改了，中止")
+        sys.exit(1)
     print(f"讀取到 {len(entries)} 個 fullType 條目；Wild 字尾 EN = {wild_en!r}；藏寶圖 EN = {annotated_en!r}；場所鍵 {len(key_suffixes)} 條")
 
     lines = [ITEM_GEN_BLOCK_START]
@@ -1362,6 +1395,13 @@ def cmd_gen_item_name_map(pz_path: Path | None = None):
     lines.append("ItemNameFixFlx.EN_NAME = {")
     for full_type, en_value in sorted(entries.items()):
         lines.append(f'    ["{_lua_string(full_type)}"] = "{_lua_string(en_value)}",')
+    lines.append("}")
+    lines.append(f"-- 原版食物的中文譯名（內建與本包的 CH／CN，共 {len(food_zh_names)} 種）")
+    lines.append(f'ItemNameFixFlx.WILD_ZH = "{_lua_string(wild_zh.pop())}"')
+    lines.append("ItemNameFixFlx.FOOD_ZH_NAMES = {")
+    for full_type, names in food_zh_names.items():
+        quoted = ", ".join(f'"{_lua_string(n)}"' for n in names)
+        lines.append(f'    ["{_lua_string(full_type)}"] = {{ {quoted} }},')
     lines.append("}")
     lines.append(ITEM_GEN_BLOCK_END)
     generated_block = "\n".join(lines)
