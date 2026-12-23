@@ -45,7 +45,8 @@ end
 -- 原版 ISInventoryPaneContextMenu.lua 的兩個函式；CleanUI 在載入後整個表換掉，所以這裡也等 OnGameStart 前才放
 local function vanillaMenu()
     return {
-        onFavorite = function(items, _item2, fav)
+        onFavorite = function(items, _item2, fav, ...)
+            assert(select("#", ...) == 0, "原版只有三個參數，多傳的會是殘值")
             for _, item in ipairs(items) do item:setFavorite(fav, true) end
         end,
         onNoRecipes = function(items, _item2, on, player)

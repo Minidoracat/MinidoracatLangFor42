@@ -37,8 +37,9 @@ function getTextOrNull(key, a, b)
     return value
 end
 function getText(key, a, b) return getTextOrNull(key, a, b) or key end
+local mpClient = true
 function isServer() return false end
-function isClient() return true end
+function isClient() return mpClient end
 function instanceof() return true end
 Translator = { getRecipeName = function(name) return RECIPES[name] or name end }
 
@@ -138,12 +139,15 @@ check("CN 配方名剪報",
 
 -- ============ RecipeLiterature：「不想要」的標記（卡 #528） ============
 -- 照 InventoryItem.isUnwanted／setUnwanted：標記存在玩家 modData，鍵是物品的 collectibleKey。
-IsoPlayer = { getUnwantedModDataString = function(key) return "itemUnwanted:" .. key end }
+IsoPlayer = { getUnwantedModDataString = function(key)
+    assert(type(key) == "string", "Java 參數是 String，其他型別在 Kahlua 會丟錯")
+    return "itemUnwanted:" .. key
+end }
 -- saved＝伺服器存檔那份：setUnwanted 送出整張表，但連線完成（伺服器配好線上編號）前送的進不去。
 local online = {}
 function getPlayerByOnlineID(id) return online[id] end
 local function newPlayer(offline)
-    local player = { modData = {}, saved = {}, id = #online + 1, sends = 0 }
+    local player = { modData = {}, saved = {}, id = #online + 1, sends = 0, inWorld = true }
     function player:getModData() return self.modData end
     function player:isUnwanted(key) return self.modData["itemUnwanted:" .. key] == true end
     function player:setUnwanted(key, value)
@@ -153,7 +157,7 @@ local function newPlayer(offline)
         for k, v in pairs(self.modData) do self.saved[k] = v end
     end
     function player:getOnlineID() return self.id end
-    function player:isExistInTheWorld() return true end
+    function player:isExistInTheWorld() return self.inWorld end
     if not offline then online[player.id] = player end
     return player
 end
@@ -213,13 +217,25 @@ handlers.OnCreatePlayer(0, me)
 handlers.OnGameStart()
 check("連線完成前照樣換名稱", clip.name, LOCAL)
 check("連線完成前不補記", me.sends, 0)
-online[me.id] = me
+online[me.id] = newPlayer(true)
+handlers.EveryOneMinute()
+check("線上編號還是別人的時不補記", me.sends, 0)
+online[me.id], me.inWorld = me, false
+handlers.EveryOneMinute()
+check("角色還沒進到世界時不補記", me.sends, 0)
+me.inWorld = true
 RecipeLiteratureFlx.fixItemName(carried)
 check("給別的 MOD 用的改名不動玩家的標記", me.sends, 0)
 handlers.EveryOneMinute()
 check("連線完成後補記，伺服器存檔也有", me.saved["itemUnwanted:" .. SOURCE], true)
 handlers.EveryOneMinute()
 check("補過就不再送", me.sends, 1)
+
+mpClient = false
+players = { [0] = newPlayer(true) }
+players[0].modData["itemUnwanted:" .. LOCAL] = true
+fillContainer(clipping(SOURCE))
+check("單機直接補記", players[0]:isUnwanted(SOURCE), true)
 
 print(string.format("passed=%d failed=%d", passed, failed))
 os.exit(failed == 0 and 0 or 1)
