@@ -3,7 +3,7 @@
 
 [b]English summary[/b]
 [list]
-[*] In Traditional Chinese, the car trunk lid is now called 後車廂蓋, matching the rest of the pack, and stray spaces between characters were removed from 40 lines.
+[*] In Traditional Chinese, the car trunk lid is now called 後車廂蓋, matching the rest of the pack, and stray spaces between characters were removed from 47 lines.
 [*] Vans and step vans that only showed the model name now also show the company painted on them: 20 in Simplified Chinese, 5 in Traditional Chinese.
 [*] In Simplified Chinese, goblets are no longer translated as "Holy Grail".
 [*] Stick traps now use one name in both the item list and the crafting menu.
@@ -14,7 +14,7 @@
 [h3]🔧 Fixed[/h3]
 [list]
 [*] [b]車尾的蓋子改叫「後車廂蓋」[/b]：三種規格的「後備箱蓋」是大陸用語，改成翻譯包其他地方用的「後車廂」（只改繁中）。
-[*] [b]繁中字和字之間多出來的空格清掉了[/b]：教學、廣播、錄影帶、選單和沙盒選項裡共 40 句，例如「連 接」「已 滿」「篩 選」。
+[*] [b]繁中字和字之間多出來的空格清掉了[/b]：教學、廣播、錄影帶、選單和沙盒選項裡共 47 句，例如「連 接」「已 滿」「篩 選」。
 [list]
 [*] 其中一句錄影帶台詞原本漏譯了前半句，一併補上（簡中同步）。
 [/list]
