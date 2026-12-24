@@ -1,39 +1,37 @@
-[h1][B42]Chinese translation For 42 by Minidoracat 如一漢化組 42.23.0-1.35.9[/h1]
+[h1][B42]Chinese translation For 42 by Minidoracat 如一漢化組 42.23.0-1.35.10[/h1]
 [i]2026-12-24[/i]
 
 [b]English summary[/b]
 [list]
-[*] In Traditional Chinese, the car trunk lid is now called 後車廂蓋, matching the rest of the pack, and stray spaces between characters were removed from 47 lines.
-[*] Vans and step vans that only showed the model name now also show the company painted on them: 20 in Simplified Chinese, 5 in Traditional Chinese.
-[*] In Simplified Chinese, goblets are no longer translated as "Holy Grail".
-[*] Stick traps now use one name in both the item list and the crafting menu.
-[*] In Simplified Chinese, .38 Special and .44 Magnum ammo names show the full caliber.
-[*] In Simplified Chinese, the unhappiness moodles now clearly get worse from level to level.
+[*] The vehicle mechanics window now uses the same trunk and trunk lid names as the rest of the pack, in both Traditional and Simplified Chinese.
+[*] In Simplified Chinese, about 190 VHS, TV and radio lines were corrected, including ones that said the opposite or left words out.
+[*] Characters, shows and places now keep one Chinese name everywhere, such as NightPorter, The Moderators, CyberKiller and The Thompsons.
+[*] The ResetID and ServerPlayerID server option descriptions no longer say the opposite of what happens: a new character is needed when the numbers do not match.
+[*] The charcoal burner now has one name on the ground, in the build menu and in recipes.
+[*] In Simplified Chinese, the panic and wind chill moodles, the Fitness label and the "wear over" menu option were corrected.
 [/list]
 
 [h3]🔧 Fixed[/h3]
 [list]
-[*] [b]車尾的蓋子改叫「後車廂蓋」[/b]：三種規格的「後備箱蓋」是大陸用語，改成翻譯包其他地方用的「後車廂」（只改繁中）。
-[*] [b]繁中字和字之間多出來的空格清掉了[/b]：教學、廣播、錄影帶、選單和沙盒選項裡共 47 句，例如「連 接」「已 滿」「篩 選」。
+[*] [b]車輛維修視窗的部位名和其他地方一致[/b]：繁中的「行李箱」「行李箱蓋」改成「後車廂」「後車廂蓋」；簡中原本混用「行李箱」「尾车厢」「储物箱」，改成「后备箱」「后车盖」。
+[*] [b]簡中錄影帶、電視和廣播台詞的錯譯改正[/b]：約 190 處，有的意思相反或漏譯，例如《簡愛》有聲書、拳王爭霸戰、棒球轉播、生存節目和電影台詞。
+[*] [b]同一個人物、作品和地名只用一種譯名[/b]（繁簡都改）：
 [list]
-[*] 其中一句錄影帶台詞原本漏譯了前半句，一併補上（簡中同步）。
+[*] 漫畫主角 NightPorter 統一叫「守夜人」，原本「夜行者」「夜班搬運工」混用；The Moderators 叫「仲裁者」，CyberKiller 叫「賽博殺手」。
+[*] 影集 The Thompsons 叫「湯普森一家」，The Janitor 叫「清潔員」（簡中「清洁工」）；拳王赫克托·洛佩茲代言的燒烤架，不再叫「喬牌」。
+[*] Rosewood Prison 是「羅斯伍德監獄」，Riverside 的棒球隊是「河畔遊騎兵」。
 [/list]
-[*] [b]貨車、廂型車的名稱補上公司名或用途[/b]：簡中 20 款、繁中 5 款原本只寫車型，現在看名稱就分得出是哪家公司的車。
+[*] [b]繁中人名、地名裡轉錯的字改回來[/b]：「託德」「拉託亞」「埃裡克」「佩裡」「勞裡公寓」這類，改成「托德」「拉托亞」「埃里克」「佩里」「勞里公寓」。
+[*] [b]伺服器選項的說明不再寫反[/b]：Reset ID 和 ServerPlayerID 是「不符」時才要重新建立角色，原本寫成「相符」（繁簡都改）。
+[*] [b]木炭燃燒桶只用一個名稱[/b]：放在地上、建造選單和配方原本各叫「木炭爐」「木炭窯」「木炭燃燒器」（簡中同步）。
+[*] [b]簡中狀態與選項改正[/b]：
 [list]
-[*] 簡中另有 7 款譯得不準的一起改正，例如「海军陆战队」其實是海鮮業者 Marine Bites，「罗斯伍德工业」其實是木工行。
+[*] 恐慌第一級是「尽力保持冷静」，原本寫成「无法保持冷静」；四級「寒风」改成「风寒效应」。
+[*] 角色面板的 Fitness 是「体格」，不是「健康」；穿戴選單的「磨损」改成「穿在外层」；「使用 Steam 服务器」改成「使用 Steam 中继」。
 [/list]
-[*] [b]簡中的「圣杯」改成「高脚杯」[/b]：英文 Goblet 是喝酒用的高腳杯；木、銀、金三種和製作配方一起改，和繁中一致。
-[*] [b]用木棒做的陷阱統一叫「木棍陷阱」[/b]：物品和配方原本混用「樹枝陷阱」「尖刺陷阱」（簡中同步）。
-[*] [b]簡中子彈名稱寫出口徑全名[/b]：.38 改成 .38 Special、.44 改成 .44马格南，盒裝、箱裝和開盒配方一起改，不會再和其他彈藥搞混。
-[*] [b]簡中角色狀態改得更準[/b]：「不開心」的四級以前後三級看不出輕重，現在是「想哭」「痛苦不堪」「绝望」；「中伤」改成「受伤」。
-[list]
-[*] 除錯面板的「中毒」改成「酒醉」，那一項量的是酒精。
-[/list]
-[*] [b]特質說明補齊[/b]：草藥師的說明，繁中補上「辨識有毒的植物」，簡中補上「製作藥物」；文盲、閱讀緩慢、麻木的說明照現行英文重寫。
 [*] [b]其他用字[/b]：
 [list]
-[*] 「土質炸彈」「管狀炸彈」改成「土製炸彈」，舊的濾芯配方改成「重新填充濾芯」（簡中同步）；「剎車盤」改成「煞車盤」。
-[*] 雨披的穿戴分類原本寫「斗篷」「連帽外套」，改成「雨披」「連帽雨披」（簡中同步）。
-[*] 沙盒的發電機供電範圍，繁中刪掉重複的「（格數）」，簡中補上單位；木炭桶說明刪掉英文沒有的「用打火機」。
+[*] 替防毒面具裝濾芯的配方，指的是「裝備的」面具，不是「磨損的」（繁簡都改）。
+[*] 草藥師相關說明的「敷劑」「敷料」改成「藥膏」，和物品名一致（繁簡都改）；繁中開 .44 子彈盒的配方改成「.44馬格南」。
 [/list]
 [/list]
