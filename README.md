@@ -45,7 +45,7 @@ Lua／翻譯變更需重新啟動遊戲，既有地圖不會在執行中強制�
 MIT 授權不代表整個 MOD 內的所有內容皆可自由再授權。
 
 中文點陣字型由 [Noto Sans TC／SC／HK／JP 與 Noto Sans](https://github.com/google/fonts/tree/main/ofl)（Google，SIL Open Font License 1.1）
-以 `scripts/gen_fonts.py` 產生。
+以 `scripts/gen_fonts.py` 產生；授權全文隨 MOD 附在 `media/fonts/OFL-*.txt`。
 
 ## 專案結構
 
