@@ -242,10 +242,11 @@ def _validate_print_media_info(key: str, value: str) -> str | None:
 
         fields: list[tuple[str, str]] = []
         element_type: str | None = None
-        for raw_field in tag.split(","):
+        # 引擎的 string.split 只丟掉尾端的空字串；", >" 的空白欄位會讓 PrintMedia.lua 停在這裡，後面整版不畫
+        for raw_field in tag.rstrip(",").split(","):
             raw_field = raw_field.strip(_PRINT_MEDIA_TRIM_CHARS)
             if not raw_field:
-                continue
+                return "標籤有空白欄位（多餘的逗號）"
             name, separator, raw_value = raw_field.partition(":")
             if not separator:
                 return f"標籤欄位缺少冒號：{raw_field!r}"

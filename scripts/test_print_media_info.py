@@ -43,6 +43,8 @@ VALID = [
 
 INVALID = [
     ("版面純文字", "一般標題", "標籤開始"),
+    ("尾逗號後有空格", "<type:texture, width:1, >", "空白欄位"),
+    ("連續逗號", "<type:texture,, width:1>", "空白欄位"),
     ("舊式圖片呼叫", '<type:texture, texture:getTexture("media/textures/example.png")>', "資源路徑"),
     ("帶空格舊式圖片呼叫", '<type:texture, texture:getTexture ("media/textures/example.png")>', "資源路徑"),
     ("任意圖片字串", "<type:texture, texture:example.png>", "資源路徑"),

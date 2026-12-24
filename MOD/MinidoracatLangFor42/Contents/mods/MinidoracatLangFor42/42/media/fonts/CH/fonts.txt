@@ -105,7 +105,7 @@ font Title
 
 font SdfRegular
 {
-	fnt = CH/1x/zomboidLargeCatLang.fnt,
+	fnt = zomboidLargeCatLang.fnt,
 }
 
 font SdfItalic
