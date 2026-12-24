@@ -859,7 +859,7 @@
     "Sandbox_MaxRainFxIntensity_option3": "弱",
     "Sandbox_EnableSnowOnGround": "启用地面积雪",
     "Sandbox_EnableSnowOnGround_tooltip": "如果禁用, 积雪将不会积聚在地面上, 但在植被和屋顶上仍然可以看到.",
-    "Sandbox_EnableTaintedWaterText": "启用 污染的水 提示",
+    "Sandbox_EnableTaintedWaterText": "启用\"污染的水\"提示",
     "Sandbox_EnableTaintedWaterText_tooltip": "如果禁用, 污染的水将不会有警告标志.",
     "Sandbox_MultiHitZombies": "武器群攻",
     "Sandbox_MultiHitZombies_tooltip": "当启用时, 部分近战武器能横扫多个僵尸.",
