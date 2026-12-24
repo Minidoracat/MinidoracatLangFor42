@@ -108,7 +108,17 @@ font SdfRegular
 	fnt = zomboidLargeCatLang.fnt,
 }
 
+font SdfItalic
+{
+	fnt = zomboidLargeCatLang.fnt,
+}
+
 font SdfBold
+{
+	fnt = zomboidLargeCatLang.fnt,
+}
+
+font SdfBoldItalic
 {
 	fnt = zomboidLargeCatLang.fnt,
 }
@@ -124,6 +134,11 @@ font SdfOldBoldItalic
 }
 
 font SdfOldRegular
+{
+	fnt = zomboidLargeCatLang.fnt,
+}
+
+font SdfOldItalic
 {
 	fnt = zomboidLargeCatLang.fnt,
 }

@@ -105,35 +105,50 @@ font Title
 
 font SdfRegular
 {
-	fnt = zomboidLargeCatLang.fnt,
+	fnt = CH/1x/zomboidLargeCatLang.fnt,
+}
+
+font SdfItalic
+{
+	fnt = CH/1x/zomboidLargeCatLang.fnt,
 }
 
 font SdfBold
 {
-	fnt = zomboidLargeCatLang.fnt,
+	fnt = CH/1x/zomboidLargeCatLang.fnt,
+}
+
+font SdfBoldItalic
+{
+	fnt = CH/1x/zomboidLargeCatLang.fnt,
 }
 
 font SdfOldBold
 {
-	fnt = zomboidLargeCatLang.fnt,
+	fnt = CH/1x/zomboidLargeCatLang.fnt,
 }
 
 font SdfOldBoldItalic
 {
-	fnt = zomboidLargeCatLang.fnt,
+	fnt = CH/1x/zomboidLargeCatLang.fnt,
 }
 
 font SdfOldRegular
 {
-	fnt = zomboidLargeCatLang.fnt,
+	fnt = CH/1x/zomboidLargeCatLang.fnt,
+}
+
+font SdfOldItalic
+{
+	fnt = CH/1x/zomboidLargeCatLang.fnt,
 }
 
 font SdfRobertoSans
 {
-	fnt = zomboidLargeCatLang.fnt,
+	fnt = CH/1x/zomboidLargeCatLang.fnt,
 }
 
 font SdfCaveat
 {
-	fnt = zomboidLargeCatLang.fnt,
+	fnt = CH/1x/zomboidLargeCatLang.fnt,
 }
