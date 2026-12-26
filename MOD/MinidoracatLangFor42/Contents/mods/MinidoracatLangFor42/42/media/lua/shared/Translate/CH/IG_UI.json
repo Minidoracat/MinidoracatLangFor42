@@ -7640,5 +7640,6 @@
     "IGUI_CatLangStats_Clamped": "已達上下限",
     "IGUI_CatLangStats_XpChecker": "等級已變更，但反作弊基準未能重設——請留意該玩家是否被誤判",
     "IGUI_CatLangStats_Timeout": "伺服器未回應：已還原顯示，實際結果未知",
+    "IGUI_CatLangMechanics_Weight": "重量",
     "IGUI_PlayerStats_Role": "角色:"
 }
