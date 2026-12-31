@@ -241,7 +241,7 @@ check("fullType 形＋getScriptItem() 回 nil → 安全穿透",
     { fullType = "VFX.Ghost", name = "VFX.Ghost", display = "幽靈", noScript = true },
     "VFX.Ghost")
 
--- 顯示當下的 A32（ItemNameDisplay_Flx 每幀呼叫）：只修全名、回傳有沒有改
+-- 顯示當下（ItemNameDisplay_Flx 每幀呼叫）：只修全名與野採名、回傳有沒有改
 local fixFullTypeName = ItemNameFixFlx.fixFullTypeName
 for _, c in ipairs({
     { "全名 → 本機譯名，回 true", { fullType = "VFX.StuffedSeitanRoast", name = "VFX.StuffedSeitanRoast", display = "填餡烤麵筋" }, "填餡烤麵筋", true },
@@ -249,6 +249,12 @@ for _, c in ipairs({
     { "英文原名（A20 的事）→ 不碰", { fullType = "Base.Bacon", name = "Bacon", display = "培根" }, "Bacon", false },
     { "全名＋玩家自訂名 → 不動", { fullType = "VFX.StuffedSeitanRoast", name = "VFX.StuffedSeitanRoast", display = "填餡烤麵筋", custom = true }, "VFX.StuffedSeitanRoast", false },
     { "未收錄譯文 → 不寫，回 false", { fullType = "SomeMod.Widget", name = "SomeMod.Widget", display = "SomeMod.Widget" }, "SomeMod.Widget", false },
+    { "野採混合名 → 本機名，回 true", { fullType = "Base.CommonMallow", name = "錦葵 (Wild)", display = "錦葵" }, "錦葵 (野生)", true },
+    { "另一種混合名 → 本機名，回 true", { fullType = "Base.CommonMallow", name = "Common Mallow (野生)", display = "錦葵" }, "錦葵 (野生)", true },
+    { "整串英文的野採名 → 本機名，回 true", { fullType = "Base.CommonMallow", name = "Common Mallow (Wild)", display = "錦葵" }, "錦葵 (野生)", true },
+    { "野採名已正確 → 不動，回 false", { fullType = "Base.CommonMallow", name = "錦葵 (野生)", display = "錦葵" }, "錦葵 (野生)", false },
+    { "野採混合名＋玩家自訂名 → 不動", { fullType = "Base.CommonMallow", name = "錦葵 (Wild)", display = "錦葵", custom = true }, "錦葵 (Wild)", false },
+    { "別種括號結尾 → 不碰", { fullType = "Base.Beef", name = "Beef (Prime Cut)", display = "牛肉" }, "Beef (Prime Cut)", false },
 }) do
     local label, def, expected, ret = c[1], c[2], c[3], c[4]
     local got = fixFullTypeName(makeItem(def))

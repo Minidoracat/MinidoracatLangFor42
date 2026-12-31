@@ -6082,13 +6082,17 @@ end
 -- 匯出給 ItemNameApi_Flx.lua（CatLangFor42.fixItemNames）逐件呼叫；離線測試也用（同 DynamicItemName_Flx.lua:1956 慣例）。
 ItemNameFixFlx.fixItemName = fixItemName
 
---- 顯示當下只做 A32（client/ISUI/ItemNameDisplay_Flx.lua 每幀對看得到的物品呼叫）：
---- 名稱不是物品全名時只花兩次呼叫就回。回傳 true＝真的改了。
+--- 顯示當下補修（client/ISUI/ItemNameDisplay_Flx.lua 每幀對看得到的物品呼叫）：只管物品全名（A32）與野採名（A20，issue #9），
+--- 兩種都會被伺服器每遊戲分鐘的 ItemStats 蓋回來。其他名稱只花三次呼叫就回。回傳 true＝真的改了。
 --- @param item InventoryItem
 function ItemNameFixFlx.fixFullTypeName(item)
     local fullType = item:getFullType()
-    if item:getDisplayName() ~= fullType or item:isCustomName() then return false end
-    return restoreFullTypeName(item, fullType)
+    local rawName = item:getDisplayName()
+    if rawName == fullType then return not item:isCustomName() and restoreFullTypeName(item, fullType) end
+    if rawName:sub(-1) ~= ")" then return false end
+    if rawName:sub(-#WILD_SUFFIX_EN) ~= WILD_SUFFIX_EN and rawName:sub(-#WILD_SUFFIX_ZH) ~= WILD_SUFFIX_ZH then return false end
+    fixItemName(item)
+    return item:getDisplayName() ~= rawName
 end
 
 --- 掃描容器（含子容器）內所有物品並修復。

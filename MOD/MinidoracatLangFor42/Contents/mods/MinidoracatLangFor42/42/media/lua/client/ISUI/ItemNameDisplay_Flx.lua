@@ -1,10 +1,11 @@
--- MinidoracatLangFor42 — MP 的 MOD 物品名在畫面要畫之前補修（HARDCODE_REGISTRY A32；issue #7）。
+-- MinidoracatLangFor42 — MP 的 MOD 物品名與野採食物名在畫面要畫之前補修（HARDCODE_REGISTRY A32；issue #7、#9）。
 --
 -- 專用伺服器上沒寫 DisplayName 的 MOD 物品，名稱就是物品全名（"VFX.StuffedSeitanRoast"）。ItemStats 封包對食物一律帶
 -- 伺服器名稱、客戶端照收 setName（ItemStatsPacket.java:212-213,611-612）：烹飪中每遊戲分鐘（Food.java:386-388）、
 -- 配方 OnCreate、部分用掉、新鮮度變化都會送，名稱一再被蓋回全名。ItemNameFix_Flx 的遷移層每遊戲分鐘才掃，
 -- 開著的容器還有 30 秒節流（OpenPageScanGate_Flx），烤箱裡烹飪中的食物修不住。
--- 這裡分兩段在畫之前修（名稱不是全名時每件兩次呼叫）：
+-- 野採食物「錦葵 (Wild)」也一樣被蓋回伺服器那份（A20）。
+-- 這裡分兩段在畫之前修（名稱不必修時每件三次呼叫）：
 --   1. 每幀：物品欄／戰利品清單的可見列、拖曳中的選取列、物品提示框指著的那件。
 --   2. 每次重新分組（refreshContainer）前：容器裡每一件。捲出畫面的列、折疊群組裡非第一件被改回全名時，
 --      照名稱重排會把它（全名是 ASCII，排最前）帶進畫面，第 1 段那一幀看不到它
