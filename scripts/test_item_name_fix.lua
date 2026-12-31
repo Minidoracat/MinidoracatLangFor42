@@ -384,6 +384,51 @@ check("單機不換中文譯名（setName 會進存檔）",
     { fullType = "Base.Cabbage", name = "卷心菜", display = "高麗菜" }, "卷心菜")
 mpClient = true
 
+-- ============ 野採食物：物品名與字尾各是一種語言（issue #9） ============
+-- 伺服器開機時的語言決定物品名，採集當下的語言決定字尾；三種客戶端都要看到整串自己的語言。
+for _, c in ipairs({ { "錦葵", "野生" }, { "锦葵", "野生" }, { "Common Mallow", "Wild" } }) do
+    local display, wild = c[1], c[2]
+    FAKE.UI_foraging_WildFood = wild
+    for _, name in ipairs({ "錦葵 (Wild)", "锦葵 (Wild)", "Common Mallow (野生)" }) do
+        local def = { fullType = "Base.CommonMallow", name = name, display = display, deco = "新鮮" }
+        check(name .. " → " .. display .. " (" .. wild .. ")", def, display .. " (" .. wild .. ")")
+        check("再掃一次不變：" .. name .. " → " .. display, def, display .. " (" .. wild .. ")")
+        if def.sets ~= 1 then failed = failed + 1; print("FAIL 混合名設定了 " .. tostring(def.sets) .. " 次：" .. name) end
+    end
+end
+FAKE.UI_foraging_WildFood = "野生"
+
+-- 不能動的：每一條對兩種混合名都成立
+for _, c in ipairs({
+    { "玩家自訂名", { custom = true } },
+    { "別的 MOD 改成非食物", { notFood = true } },
+    { "加過料的料理", { fullType = "Base.PastaPot", display = "蒸煮鍋 (義大利麵)", extra = true }, { "義大利麵 (Wild)", "Pasta (野生)" } },
+    { "只有調味料的料理", { fullType = "Base.PastaPot", display = "蒸煮鍋 (義大利麵)", spices = true }, { "義大利麵 (Wild)", "Pasta (野生)" } },
+    { "別種物品的名字", {}, { "高麗菜 (Wild)", "Cabbage (野生)" } },
+    { "本機沒有譯名（顯示名＝物品全名）", { display = "Base.CommonMallow" } },
+}) do
+    for _, name in ipairs(c[3] or { "錦葵 (Wild)", "Common Mallow (野生)" }) do
+        local def = { fullType = "Base.CommonMallow", name = name, display = "錦葵" }
+        for k, v in pairs(c[2]) do def[k] = v end
+        check(c[1] .. "：" .. name .. " → 不動", def, name)
+    end
+end
+mpClient = false
+for _, name in ipairs({ "錦葵 (Wild)", "Common Mallow (野生)" }) do
+    check("單機不換混合名（setName 會進存檔）：" .. name, { fullType = "Base.CommonMallow", name = name, display = "錦葵" }, name)
+end
+mpClient = true
+
+-- 莓果、蘑菇：物品欄分組時，遊戲照有沒有學草藥學、有沒有毒把名稱換成六種之一（ISInventoryPane.lua:2108-2126），換過的不再改回品種名
+for _, c in ipairs({
+    { "Base.WinterBerry", "冬季漿果", "未知的漿果" }, { "Base.WinterBerry", "冬季漿果", "漿果" }, { "Base.HollyBerry", "冬青漿果", "毒漿果" },
+    { "Base.MushroomGeneric1", "蘑菇", "未知的蘑菇" }, { "Base.MushroomGeneric1", "蘑菇", "蘑菇" }, { "Base.MushroomGeneric1", "蘑菇", "毒蘑菇" },
+}) do
+    local def = { fullType = c[1], name = c[3], display = c[2] }
+    check("遊戲改過名的莓果蘑菇 → 不動：" .. c[1] .. " " .. c[3], def, c[3])
+    if def.sets then failed = failed + 1; print("FAIL 莓果蘑菇被重設：" .. c[1] .. " " .. c[3]) end
+end
+
 for _, name in ipairs({ "高麗菜", "高麗菜 (野生)" }) do
     local def = { fullType = "Base.Cabbage", name = name, display = "高麗菜", deco = "新鮮" }
     check("名稱已正確 → 維持", def, name)

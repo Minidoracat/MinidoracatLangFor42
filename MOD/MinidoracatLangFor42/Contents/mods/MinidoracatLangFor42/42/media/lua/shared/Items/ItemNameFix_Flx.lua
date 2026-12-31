@@ -21,7 +21,8 @@
 --   2. 名稱恰等於該物品的英文原名          → setName(本地語言 DisplayName)
 --   3. 名稱恰等於「英文原名 .. " (Wild)"」 → setName(DisplayName .. " (野生)")
 --   4. 名稱恰為「英文原名 - <已知場所英文名>」→ 譯名 - getText(IGUI_*Key)
---   5. MP 的原版食物：名稱恰等於該物品自己的某個中文譯名（可帶「 (野生)」）→ 同 2、3
+--   5. MP 的原版食物：名稱恰等於該物品自己的某個中文譯名（可帶「 (野生)」或「 (Wild)」），
+--      或「英文原名 .. " (野生)"」→ 同 2、3
 --      （別種語言的玩家或中文伺服器把譯名寫進存檔，英文玩家也要改得回來）
 --   僅精確匹配建構形才動手，玩家自訂名、演化食譜名、媒體名、動物名不受影響。
 --
@@ -5884,21 +5885,24 @@ end
 
 -- 原版食物的名稱是它自己的某個中文譯名時，換成本機譯名（卡 #528）。只認這件物品自己的譯名，
 -- 所以兩種食物共用同一個譯名也不會改錯；認不出來就不動。
+-- 野採食物的物品名與字尾可能各是一種語言（issue #9）：物品名在伺服器開機時就定了，字尾是採集當下才查，
+-- 中間有 MOD 用另一種語言重讀翻譯，就組出「錦葵 (Wild)」或「Common Mallow (野生)」。
 -- 單機不做：單機的 setName 會存檔，而這個污染只在 MP 發生。
-local function restoreZhFoodName(item, fullType, rawName, localName, zhNames)
+local function restoreZhFoodName(item, fullType, rawName, localName, zhNames, enName)
     local base, newName = rawName, localName
-    if rawName:sub(-#WILD_SUFFIX_ZH) == WILD_SUFFIX_ZH then
-        base = rawName:sub(1, -#WILD_SUFFIX_ZH - 1)
+    local zhWild = rawName:sub(-#WILD_SUFFIX_ZH) == WILD_SUFFIX_ZH
+    if zhWild or rawName:sub(-#WILD_SUFFIX_EN) == WILD_SUFFIX_EN then
+        base = rawName:sub(1, -#(zhWild and WILD_SUFFIX_ZH or WILD_SUFFIX_EN) - 1)
         newName = localName .. " (" .. getText("UI_foraging_WildFood") .. ")"
     end
     if newName == rawName or localName == fullType then return end
+    local known = zhWild and base == enName
     for i = 1, #zhNames do
-        if base == zhNames[i] then
-            if isClient() and instanceof(item, "Food") and not isComposedDish(item) then
-                item:setName(newName)
-            end
-            return
-        end
+        if known then break end
+        known = base == zhNames[i]
+    end
+    if known and isClient() and instanceof(item, "Food") and not isComposedDish(item) then
+        item:setName(newName)
     end
 end
 
@@ -6023,7 +6027,7 @@ local function fixItemName(item)
     local localName = scriptItem and scriptItem:getDisplayName()
     if not localName or localName == "" or rawName == localName then return end
 
-    if zhNames then restoreZhFoodName(item, fullType, rawName, localName, zhNames) end
+    if zhNames then restoreZhFoodName(item, fullType, rawName, localName, zhNames, enName) end
 
     -- 以下都是「英文 → 本機語言」：沒有英文原名、客戶端語言即英文或此物品無譯文時，無可遷移的目標。
     -- 判準用 localName 而非 rawName：rawName == enName 正是「中文客戶端被烘成英文」

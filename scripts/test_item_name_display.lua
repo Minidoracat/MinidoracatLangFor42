@@ -23,6 +23,7 @@ ItemNameFixFlx = {
         if item.code then item.code = false; return true end
         return false
     end,
+    fixItemName = function(item) item.code = false end,
 }
 local function nameOf(it) return it.code and ("VFX." .. it.t) or ("zh-" .. it.t) end
 local function item(i, code, t)
@@ -79,6 +80,11 @@ ISInventoryPane = {
 }
 local tipLog = {}
 ISToolTipInv = { render = function(self) tipLog[#tipLog + 1] = { code = self.item and self.item.code } end }
+local haloLog = {}
+forageClient = { showForageHalo = function(character, items)
+    haloLog[#haloLog + 1] = { character = character, names = {} }
+    for i, it in ipairs(items or {}) do haloLog[#haloLog].names[i] = nameOf(it) end
+end }
 
 dofile("MOD/MinidoracatLangFor42/Contents/mods/MinidoracatLangFor42/42/media/lua/client/ISUI/ItemNameDisplay_Flx.lua")
 check(realType(onGameStart) == "function", "install registered on OnGameStart")
@@ -236,6 +242,13 @@ fixedCalls = {}
 local fluid = { DoTooltip = function() end }
 ISToolTipInv.render({ item = fluid })
 check(#fixedCalls == 0 and #tipLog == 3, "non-item tooltip (fluid/energy) skips the fix and still renders")
+
+-- 採集當下的頭頂提示：伺服器另外送來的物品，畫之前先修
+forageClient.showForageHalo("player", { item(8, true, "m"), item(9, true, "n") })
+check(#haloLog == 1 and haloLog[1].character == "player" and haloLog[1].names[1] == "zh-m" and haloLog[1].names[2] == "zh-n",
+    "forage halo items fixed before the original shows them")
+forageClient.showForageHalo(nil, nil)
+check(#haloLog == 2, "forage halo without items still reaches the original")
 
 print(string.format("passed=%d failed=%d", passed, failed))
 os.exit(failed == 0 and 0 or 1)

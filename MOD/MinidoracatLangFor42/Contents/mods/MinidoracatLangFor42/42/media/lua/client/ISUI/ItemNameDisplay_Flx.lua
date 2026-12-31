@@ -105,5 +105,12 @@ local function install()
         if instanceof(self.item, "InventoryItem") then ItemNameFixFlx.fixFullTypeName(self.item) end
         return origTooltipRender(self)
     end
+
+    -- 採集當下角色頭上的提示，拿的是伺服器另外送來的一份物品（forageServer.lua showForageHalo），不在任何容器裡（issue #9）
+    local origForageHalo = forageClient.showForageHalo
+    function forageClient.showForageHalo(character, items)
+        for _, item in ipairs(items or {}) do ItemNameFixFlx.fixItemName(item) end
+        return origForageHalo(character, items)
+    end
 end
 Events.OnGameStart.Add(install)
