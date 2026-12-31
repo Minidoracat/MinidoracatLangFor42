@@ -6083,7 +6083,8 @@ end
 ItemNameFixFlx.fixItemName = fixItemName
 
 --- 顯示當下補修（client/ISUI/ItemNameDisplay_Flx.lua 每幀對看得到的物品呼叫）：只管物品全名（A32）與野採名（A20，issue #9），
---- 兩種都會被伺服器每遊戲分鐘的 ItemStats 蓋回來。其他名稱只花三次呼叫就回。回傳 true＝真的改了。
+--- 兩種都會被伺服器每遊戲分鐘的 ItemStats 蓋回來。不以右括號結尾的名稱三次呼叫就回；野採字尾的每次都走完整的 fixItemName。
+--- 回傳 true＝真的改了。
 --- @param item InventoryItem
 function ItemNameFixFlx.fixFullTypeName(item)
     local fullType = item:getFullType()
