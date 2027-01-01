@@ -4,7 +4,11 @@
 
 格式基於 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號遵循 `{PZ版本}-{Mod主版本}.{次版本}.{修訂}` 格式。
 
-## [Unreleased]
+## [42.23.0-1.35.13] - 2027-01-01
+
+### Changed
+
+- **遊戲內 MOD 清單的封面換成新版型**：標題和副標放大，在清單上比較好讀。
 
 ### Fixed
 
