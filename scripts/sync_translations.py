@@ -1374,6 +1374,22 @@ def cmd_gen_item_name_map(pz_path: Path | None = None):
     if len(food_zh_names) < 500 or not all(food_zh_names.values()):
         print(f"❌ 原版食物只解析到 {len(food_zh_names)} 種或有食物沒有中文譯名，腳本格式可能改了，中止")
         sys.exit(1)
+    # 建築鑰匙的中文（issue #11）：伺服器開機語言定「鑰匙」、命名當下的語言定場所名，兩段可能各是一種語言。
+    # 本包多的場所鍵（原版沒有）也收：伺服器重讀翻譯後會用它們命名。排在原版鍵後面，同名時原版鍵優先。
+    key_zh_names = sorted({data.get("Base.Key1") or "" for data in zh_data})
+    if "Base.Key1" not in entries or "" in key_zh_names:
+        print("❌ 有一份 ItemName.json 沒有 Base.Key1（建築鑰匙），鑰匙名的反查會整個失效，中止")
+        sys.exit(1)
+    zh_ig = [read_translation(d / "IG_UI.json") for d in zh_dirs]
+    place_keys: dict[str, list[str]] = {}
+    for k in sorted({k for data in zh_ig for k in data if re.fullmatch(r"IGUI_\w*Key", k)}, key=lambda k: (k not in ig_data, k)):
+        for name in {data[k] for data in zh_ig if data.get(k)}:
+            place_keys.setdefault(name, []).append(k)
+    # 同一個中文場所名對到多個鍵時，英文與本包 CH／CN 的譯文都要相同才能反查；其他語言的玩家取第一個鍵（和英文同名的做法一樣）
+    ambiguous = sorted(name for name, ks in place_keys.items()
+                       if any(len({data[k] for k in ks if data.get(k)}) > 1 for data in (ig_data, *zh_ig[2:])))
+    key_suffixes_zh = {name: ks[0] for name, ks in place_keys.items() if name not in ambiguous}
+    print(f"中文場所名 {len(key_suffixes_zh)} 個；同名不同譯、不反查：{ambiguous or '無'}")
     print(f"讀取到 {len(entries)} 個 fullType 條目；Wild 字尾 EN = {wild_en!r}；藏寶圖 EN = {annotated_en!r}；場所鍵 {len(key_suffixes)} 條")
 
     lines = [ITEM_GEN_BLOCK_START]
@@ -1387,6 +1403,15 @@ def cmd_gen_item_name_map(pz_path: Path | None = None):
     lines.append("ItemNameFixFlx.KEY_SUFFIX = {")
     for en_value, igui_key in sorted(key_suffixes.items()):
         lines.append(f'    ["{_lua_string(en_value)}"] = "{_lua_string(igui_key)}",')
+    lines.append("}")
+    lines.append("-- 建築鑰匙 Base.Key1 的中文名與中文場所名（內建與本包的 CH／CN）")
+    lines.append("ItemNameFixFlx.KEY_NAME_ZH = {")
+    for name in key_zh_names:
+        lines.append(f'    ["{_lua_string(name)}"] = true,')
+    lines.append("}")
+    lines.append("ItemNameFixFlx.KEY_SUFFIX_ZH = {")
+    for name, igui_key in sorted(key_suffixes_zh.items()):
+        lines.append(f'    ["{_lua_string(name)}"] = "{_lua_string(igui_key)}",')
     lines.append("}")
     lines.append("-- 屠宰品質後綴（A33）：extraName 鍵 → EN 完整後綴（含 IGUI_AnimalMeat 格式的分隔字元）")
     lines.append("ItemNameFixFlx.CUT_SUFFIX_EN = {")

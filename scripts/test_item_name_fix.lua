@@ -116,6 +116,7 @@ local function makeItem(def)
         end,
         setName = function(_, newName) def.name, def.sets = newName, (def.sets or 0) + 1 end,
         isCustomName = function() return def.custom == true end,
+        hasOrigin = function() return def.origin == true end,
         haveExtraItems = function() return def.extra == true end,
         -- Food.java 才有；InventoryItem 沒有這個方法
         hasSpices = not def.notFood and function() return def.spices == true end or nil,
@@ -440,6 +441,85 @@ for _, name in ipairs({ "高麗菜", "高麗菜 (野生)" }) do
     check("名稱已正確 → 維持", def, name)
     if def.sets then failed = failed + 1; print("FAIL 名稱已正確還重設：" .. name) end
 end
+
+-- ============ 建築鑰匙：物品名與場所名各是一種語言（issue #11） ============
+-- 場所鍵與譯文直接讀本包 CH／CN 的 IG_UI.json：每個場所名在兩種中文客戶端都要換對，譯文改了沒重跑 gen-item-name-map 也會在這裡失敗。
+local function readPlaceKeys(lang)
+    local f = assert(io.open("MOD/MinidoracatLangFor42/Contents/mods/MinidoracatLangFor42/42/media/lua/shared/Translate/" .. lang .. "/IG_UI.json", "rb"))
+    local places, count = {}, 0
+    for key, value in f:read("a"):gmatch('"(IGUI_[%w_]*Key)"%s*:%s*"([^"\n]+)"') do places[key], count = value, count + 1 end
+    f:close()
+    assert(count > 170, lang .. " 場所鍵只讀到 " .. count .. " 個")
+    return places
+end
+local savedFake = {}
+for k, v in pairs(FAKE) do savedFake[k] = v end
+local PLACES = { CH = readPlaceKeys("CH"), CN = readPlaceKeys("CN"), EN = { IGUI_ResidentialKey = "Residence", IGUI_BankKey = "Bank" } }
+local KEY_NAME = { CH = "房屋鑰匙", CN = "房屋钥匙", EN = "Key" }
+local function useClient(lang)
+    for k in pairs(FAKE) do FAKE[k] = savedFake[k] end
+    for k in pairs(PLACES.CH) do FAKE[k] = PLACES[lang][k] end
+end
+
+local keysChecked = 0
+local function checkKey(name, lang, expected)
+    local def = { fullType = "Base.Key1", name = name, display = KEY_NAME[lang], notFood = true, origin = true }
+    check(name .. " → " .. lang, def, expected)
+    local sets = def.sets
+    check("再掃一次不變：" .. name .. " → " .. lang, def, expected)
+    if def.sets ~= sets then failed = failed + 1; print("FAIL 再掃一次又設定名稱：" .. name .. " → " .. lang) end
+    keysChecked = keysChecked + 1
+end
+for _, lang in ipairs({ "CH", "CN", "EN" }) do
+    useClient(lang)
+    -- 鑰匙、居民樓是遊戲內建繁中的寫法，和本包不同；伺服器多半用內建的命名
+    for _, base in ipairs({ "鑰匙", "房屋鑰匙", "房屋钥匙", "Key" }) do
+        for _, place in ipairs({ "Residence", "居民樓", "居民楼", "民宅" }) do
+            checkKey(base .. " - " .. place, lang, KEY_NAME[lang] .. " - " .. PLACES[lang].IGUI_ResidentialKey)
+        end
+    end
+    -- IGUI_BankKey 與本包多的 IGUI_bankKey 都是「銀行」
+    checkKey("Key - 銀行", lang, KEY_NAME[lang] .. " - " .. PLACES[lang].IGUI_BankKey)
+    for _, from in ipairs({ "CH", "CN" }) do
+        for key, place in pairs(lang ~= "EN" and PLACES[from] or {}) do
+            if not place:find("%", 1, true) then
+                checkKey("Key - " .. place, lang, KEY_NAME[lang] .. " - " .. PLACES[lang][key])
+            end
+        end
+    end
+end
+assert(keysChecked > 700, "建築鑰匙只測了 " .. keysChecked .. " 組")
+checkKey("Key - 西餐廳", "EN", "Key - 西餐廳") -- 本包多的場所鍵沒有英文：英文玩家維持原樣，不能變成鍵名
+-- 只有遊戲內建才這樣寫的場所名（伺服器多半用內建的命名）
+useClient("CH")
+checkKey("Key - 雷霆燃油", "CH", "房屋鑰匙 - " .. PLACES.CH.IGUI_ThunderGasKey)
+checkKey("Key - 鐳射槍戰館", "CH", "房屋鑰匙 - " .. PLACES.CH.IGUI_LaserTagKey)
+
+-- 不能動的
+useClient("CH")
+for _, c in ipairs({
+    { "玩家自訂名", "鑰匙 - Residence", { custom = true } },
+    { "管理員用 /addkey 指定的名字，沒有來源位置", "鑰匙 - 銀行", { origin = false } },
+    { "場所不在清單", "鑰匙 - 我家", {} },
+    { "場所後面多了字", "鑰匙 - Residence 2", {} },
+    { "前段不是鑰匙的名字", "我的鑰匙 - Residence", {} },
+    { "車鑰匙歸 VehicleKey_Flx 管", "車鑰匙 - Residence", { fullType = "Base.CarKey", display = "汽車鑰匙" } },
+    { "別種物品", "鑰匙 - Residence", { fullType = "Base.KeyPadlock", display = "掛鎖鑰匙" } },
+}) do
+    local def = { fullType = "Base.Key1", name = c[2], display = "房屋鑰匙", notFood = true, origin = true }
+    for k, v in pairs(c[3]) do def[k] = v end
+    check("建築鑰匙不動（" .. c[1] .. "）：" .. c[2], def, c[2])
+end
+mpClient = false
+check("單機不換建築鑰匙的混合名（setName 會進存檔）",
+    { fullType = "Base.Key1", name = "鑰匙 - Residence", display = "房屋鑰匙", notFood = true, origin = true }, "鑰匙 - Residence")
+check("單機的整串英文鑰匙名照舊換",
+    { fullType = "Base.Key1", name = "Key - Residence", display = "房屋鑰匙", notFood = true }, "房屋鑰匙 - 民宅")
+FAKE.IGUI_ResidentialKey = "*Residence" -- 除錯選項 Translation.Prefix 開著時 getText 會加星號，寫回去就進存檔
+check("英文玩家的整串英文鑰匙名不重寫",
+    { fullType = "Base.Key1", name = "Key - Residence", display = "Key", notFood = true }, "Key - Residence")
+mpClient = true
+for k in pairs(FAKE) do FAKE[k] = savedFake[k] end
 
 -- 每種原版食物的每個譯名，在其他語言玩家的畫面上都換得回來，而且第二次掃描不再改
 local pairsChecked = 0
